@@ -23,6 +23,7 @@ import {
   isSocial,
   linkLabel,
   primaryCategory,
+  outboundHref,
   primaryHref,
 } from "@/types/resource";
 import { Logo as ResourceLogo } from "@/components/directory/logo";
@@ -454,7 +455,7 @@ export function CommandMenu({ posts }: { posts: CommandPost[] }) {
     switch (item.kind) {
       case "resource":
         pushRecent(item.resource.title);
-        window.open(primaryHref(item.resource), "_blank", "noopener,noreferrer");
+        window.open(outboundHref(item.resource), "_blank", "noopener");
         close();
         break;
       case "post":

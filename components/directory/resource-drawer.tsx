@@ -11,6 +11,7 @@ import {
   linkLabel,
   logoKey,
   primaryCategory,
+  outboundHref,
   primaryHref,
   tagsOf,
 } from "@/types/resource";
@@ -97,6 +98,7 @@ function Details({
 
   const social = isSocial(r);
   const href = primaryHref(r);
+  const out = outboundHref(r);
   const label = linkLabel(r);
   const meta =
     META[logoKey(r)] ??
@@ -163,9 +165,9 @@ function Details({
       {/* Actions */}
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <a
-          href={href}
+          href={out}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener"
           className="press inline-flex h-8 items-center gap-1.5 rounded-md bg-fg px-3 font-medium text-bg transition-opacity hover:opacity-85"
         >
           {social ? "View on X" : "Visit website"}
@@ -188,9 +190,9 @@ function Details({
       {/* Landing page — what you'll actually see when you click through */}
       {!social && preview && (
         <a
-          href={href}
+          href={out}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener"
           tabIndex={-1}
           aria-hidden="true"
           className="mt-8 block overflow-hidden rounded-lg bg-bg shadow-[0_0_0_1px_var(--line-strong),0_8px_24px_-12px_rgb(0_0_0/0.18)]"
@@ -264,9 +266,9 @@ function Details({
           )}
           <SheetRow label={social ? "X" : "Website"}>
             <a
-              href={href}
+              href={out}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener"
               className="link text-fg"
             >
               {label}

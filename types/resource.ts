@@ -128,6 +128,24 @@ export function primaryHref(card: UiCardData): string {
   return l.website || "#";
 }
 
+/**
+ * The link we send visitors to, tagged `?ref=uiarchives` so the destination's
+ * analytics can see where the visit came from. X profiles stay untouched, as do
+ * links that already carry a `ref`. Use `primaryHref` for display, copying and
+ * structured data.
+ */
+export function outboundHref(card: UiCardData): string {
+  const href = primaryHref(card);
+  if (isSocial(card) || href === "#") return href;
+  try {
+    const u = new URL(href);
+    if (!u.searchParams.has("ref")) u.searchParams.set("ref", "uiarchives");
+    return u.toString();
+  } catch {
+    return href;
+  }
+}
+
 export function hostOf(url?: string): string {
   if (!url) return "";
   try {

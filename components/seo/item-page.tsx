@@ -151,7 +151,7 @@ export const externalButton = (href: string, label: React.ReactNode, primary = t
   <a
     href={href}
     target="_blank"
-    rel="noopener noreferrer"
+    rel="noopener"
     className={
       primary
         ? "press inline-flex h-8 items-center gap-1.5 rounded-md bg-fg px-3 font-medium text-bg transition-opacity hover:opacity-85"

@@ -4,7 +4,7 @@ import {
   isSocial,
   linkLabel,
   primaryCategory,
-  primaryHref,
+  outboundHref,
 } from "@/types/resource";
 import { Logo } from "./logo";
 import { ArrowUpRightGlyph18 } from "@/components/icons";
@@ -27,7 +27,7 @@ type Props = {
  */
 function ResourceRowBase({ resource, number, selected, onOpen, page }: Props) {
   const { title, description } = resource;
-  const href = primaryHref(resource);
+  const href = outboundHref(resource);
   const label = linkLabel(resource);
   const social = isSocial(resource);
   const category = primaryCategory(resource);
@@ -71,7 +71,7 @@ function ResourceRowBase({ resource, number, selected, onOpen, page }: Props) {
         <a
           href={href}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener"
           className="relative z-10 -m-1 flex min-w-0 items-center gap-2 rounded p-1 text-fg-3 transition-colors hover:text-fg"
           aria-label={social ? `${title} on X, ${label} (new tab)` : `Visit ${label} (new tab)`}
         >

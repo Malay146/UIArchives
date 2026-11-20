@@ -12,6 +12,7 @@ import {
   linkLabel,
   logoKey,
   primaryCategory,
+  outboundHref,
   primaryHref,
   tagsOf,
   type UiCardData,
@@ -107,7 +108,7 @@ export default async function Page({ params }: Props) {
         subtitle={`${primary} · ${linkLabel(r)}`}
         visual={<Logo resource={r} className="size-10" />}
         lead={r.description}
-        actions={externalButton(href, social ? `Follow on X` : `Visit ${linkLabel(r)}`)}
+        actions={externalButton(outboundHref(r), social ? `Follow on X` : `Visit ${linkLabel(r)}`)}
         media={
           snap ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -126,7 +127,7 @@ export default async function Page({ params }: Props) {
           { label: "Category", value: primary },
           ...(cats.length > 1 ? [{ label: "Also in", value: tagList(cats.filter((c) => c !== primary)) }] : []),
           ...(tags.length ? [{ label: "Tags", value: tagList(tags) }] : []),
-          { label: social ? "X profile" : "Website", value: <a href={href} target="_blank" rel="noopener noreferrer" className="link hover:text-fg">{linkLabel(r)}</a> },
+          { label: social ? "X profile" : "Website", value: <a href={outboundHref(r)} target="_blank" rel="noopener" className="link hover:text-fg">{linkLabel(r)}</a> },
         ]}
         related={related}
         relatedTitle={social ? "More people to follow" : `${r.title} alternatives and similar ${primary.toLowerCase()}`}
