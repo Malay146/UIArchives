@@ -1,6 +1,8 @@
 import { getAllPosts } from "@/lib/blog";
 import { SITE_URL } from "@/lib/seo";
 import { SECTIONS } from "@/lib/sections";
+import { CATEGORIES } from "@/types/resource";
+import { HUBS, categoryPath } from "@/lib/resource-seo";
 import { itemPath, resourcesWithSlugs, skillsWithSlugs } from "@/lib/server/items";
 
 /**
@@ -21,6 +23,10 @@ export async function GET() {
     "## Sections",
     "",
     ...SECTIONS.map((s) => `- [${s.label}](${url(s.href)}): ${s.blurb}`),
+    "",
+    "## Resource categories",
+    "",
+    ...CATEGORIES.map((c) => `- [${HUBS[c].title}](${url(categoryPath(c))}): ${HUBS[c].description}`),
     "",
     "## Journal",
     "",

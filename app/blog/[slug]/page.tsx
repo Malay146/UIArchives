@@ -75,7 +75,7 @@ export async function generateMetadata({
       description: metaDesc,
       type: "article",
       publishedTime: date,
-      modifiedTime: date,
+      modifiedTime: post.frontmatter.updated ?? date,
       url: canonicalUrl,
       siteName: "UIArchives",
       locale: "en_US",
@@ -130,6 +130,7 @@ export default async function PostPage({ params }: PostPageProps) {
     description,
     excerpt,
     date,
+    updated,
     category,
     tags,
     author: authorFm,
@@ -164,7 +165,7 @@ export default async function PostPage({ params }: PostPageProps) {
     description: metaDesc,
     image: coverImage ? [`${baseUrl}${coverImage}`] : [`${baseUrl}/og.png`],
     datePublished: date,
-    dateModified: date,
+    dateModified: updated ?? date,
     author: {
       "@type": "Person",
       "@id": `${baseUrl}/about#malay-patel`,
@@ -259,6 +260,14 @@ export default async function PostPage({ params }: PostPageProps) {
             <time dateTime={date} className="tabular-nums">
               {formattedDate}
             </time>
+            {updated && updated !== date && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  Updated <time dateTime={updated} className="tabular-nums">{formatDate(updated, "long")}</time>
+                </span>
+              </>
+            )}
             <span aria-hidden="true">·</span>
             <span>{post.readingTime}</span>
             <span aria-hidden="true">·</span>

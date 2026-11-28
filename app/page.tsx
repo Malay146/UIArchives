@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { resourcesWithSlugs, itemPath } from "@/lib/server/items";
 import { JsonLd, collectionPage } from "@/lib/seo";
 import { getResources } from "@/lib/server/published";
-import { CATEGORIES } from "@/types/resource";
+import { CATEGORIES, categoriesOf } from "@/types/resource";
+import { HUBS, categoryPath } from "@/lib/resource-seo";
 import { SectionIntro } from "@/components/collection/section-intro";
 import { ArchiveShell } from "@/components/site/archive-shell";
 import { Header } from "@/components/site/header";
@@ -11,9 +12,9 @@ import { Footer } from "@/components/site/footer";
 import { Directory } from "@/components/directory/directory";
 
 export const metadata: Metadata = {
-  title: { absolute: "UIArchives — Curated UI resources, design tools & inspiration" },
+  title: { absolute: "UIArchives — UI Component Libraries, Design Tools & Resources" },
   description:
-    "A hand-picked archive of UI component libraries, design tools, fonts, icons and inspiration — plus design videos, OG image examples, app icons and agent skills. For designers and frontend developers.",
+    "A hand-picked UI archive: the best component libraries, icon sets, free fonts, animation kits and design tools — each checked by hand, with alternatives. For designers and frontend developers.",
   alternates: { canonical: "/" },
   openGraph: { url: "/" },
 };
@@ -51,6 +52,22 @@ export default async function Home() {
           <div id="index" className="scroll-mt-[var(--header-h)]">
             <Directory resources={cardData} />
           </div>
+          <nav aria-label="Browse by category" className="px-4 pt-16 sm:px-6">
+            <h2 className="mb-3 text-fg-3">Browse by category</h2>
+            <ul className="grid gap-px overflow-hidden rounded-lg bg-[var(--line)] shadow-[0_0_0_1px_var(--line)] sm:grid-cols-2 lg:grid-cols-3">
+              {CATEGORIES.map((c) => {
+                const n = cardData.filter((r) => (categoriesOf(r) as string[]).includes(c)).length;
+                return n ? (
+                  <li key={c} className="bg-bg">
+                    <Link href={categoryPath(c)} className="block px-4 py-3 transition-colors hover:bg-hover">
+                      <span className="block font-medium">{HUBS[c].title.replace(/ \(\d{4}\)$/, "")}</span>
+                      <span className="block text-[13px] text-fg-3">{n} {c.toLowerCase()}</span>
+                    </Link>
+                  </li>
+                ) : null;
+              })}
+            </ul>
+          </nav>
         </ArchiveShell>
       </main>
       <Footer />

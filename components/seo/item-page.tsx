@@ -26,6 +26,7 @@ export function ItemPage({
   children,
   related,
   relatedTitle,
+  crumb,
 }: {
   section: SectionSlug;
   title: string;
@@ -40,6 +41,8 @@ export function ItemPage({
   children?: React.ReactNode;
   related?: RelatedItem[];
   relatedTitle?: string;
+  /** Extra breadcrumb between the section and the item (e.g. its category). */
+  crumb?: { name: string; href: string };
 }) {
   const s = SECTIONS.find((x) => x.slug === section)!;
   return (
@@ -62,6 +65,16 @@ export function ItemPage({
                   </Link>
                 </li>
                 <li aria-hidden="true">/</li>
+                {crumb && (
+                  <>
+                    <li>
+                      <Link href={crumb.href} className="transition-colors hover:text-fg">
+                        {crumb.name}
+                      </Link>
+                    </li>
+                    <li aria-hidden="true">/</li>
+                  </>
+                )}
                 <li aria-current="page" className="truncate text-fg-2">
                   {title}
                 </li>

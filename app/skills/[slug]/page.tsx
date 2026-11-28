@@ -4,6 +4,7 @@ import { skillsWithSlugs, findBySlug, itemPath } from "@/lib/server/items";
 import { ItemPage, tagList, externalButton } from "@/components/seo/item-page";
 import { CommandCopy } from "@/components/collection/command-copy";
 import { JsonLd, abs, breadcrumbs, SITE_NAME } from "@/lib/seo";
+import SKILL_SEO from "@/data/skill-seo";
 
 type Props = { params: Promise<{ slug: string }> };
 const clip = (s: string, n = 155) => (s.length > n ? `${s.slice(0, n - 1).replace(/\s+\S*$/, "")}…` : s);
@@ -13,9 +14,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const hit = await findBySlug(skillsWithSlugs(), slug);
   if (!hit) return { title: "Not found", robots: { index: false } };
   const s = hit.item;
+  const seo = SKILL_SEO[slug];
   return {
-    title: s.name.length > 30 ? `${s.name} — agent skills` : `${s.name} — agent skills for Claude Code`,
-    description: clip(`${s.description} Install command, included skills and what each one does.`),
+    title: seo?.title ?? (s.name.length > 30 ? `${s.name} — agent skills` : `${s.name} — agent skills for Claude Code`),
+    description: seo?.description ?? clip(`${s.description} Install command, included skills and what each one does.`),
     alternates: { canonical: itemPath.skills(slug) },
     openGraph: { url: itemPath.skills(slug), title: `${s.name} — agent skills`, description: clip(s.description, 200) },
   };

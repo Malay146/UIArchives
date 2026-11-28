@@ -8,6 +8,8 @@ export interface PostFrontmatter {
   description?: string;
   excerpt?: string;
   date: string;
+  /** Last substantial revision (YYYY-MM-DD); shown as "Updated" and used as dateModified. */
+  updated?: string;
   coverImage?: string;
   category: string;
   tags?: string[];

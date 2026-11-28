@@ -9,6 +9,8 @@ import {
   skillsWithSlugs,
 } from "@/lib/server/items";
 import { SITE_URL } from "@/lib/seo";
+import { CATEGORIES, categoriesOf } from "@/types/resource";
+import { categoryPath } from "@/lib/resource-seo";
 
 /**
  * Every indexable page: the sections, each archive item's own page, and the
@@ -38,8 +40,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/submit") },
     { url: url("/about"), lastModified: new Date("2026-11-13") },
 
-    ...posts.map((p) => ({ url: url(`/blog/${p.slug}`), lastModified: new Date(p.frontmatter.date) })),
+    ...posts.map((p) => ({ url: url(`/blog/${p.slug}`), lastModified: new Date(p.frontmatter.updated ?? p.frontmatter.date) })),
 
+    // Category hubs with enough entries to be indexable (see app/categories).
+    ...CATEGORIES.filter((c) => resources.filter((r) => (categoriesOf(r.item) as string[]).includes(c)).length >= 4).map((c) => ({
+      url: url(categoryPath(c)),
+    })),
     ...resources.map((r) => ({ url: url(itemPath.resources(r.slug)) })),
     ...designs.map((d) => ({ url: url(itemPath.designs(d.slug)), lastModified: new Date(d.item.added) })),
     ...ogImages.map((o) => ({ url: url(itemPath["og-images"](o.slug)), lastModified: new Date(o.item.added) })),
