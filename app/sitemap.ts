@@ -10,7 +10,8 @@ import {
 } from "@/lib/server/items";
 import { SITE_URL } from "@/lib/seo";
 import { CATEGORIES, categoriesOf } from "@/types/resource";
-import { categoryPath } from "@/lib/resource-seo";
+import { alternativesPath, alternativesSlugs, categoryPath } from "@/lib/resource-seo";
+import ALTERNATIVES from "@/data/alternatives";
 
 /**
  * Every indexable page: the sections, each archive item's own page, and the
@@ -46,6 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...CATEGORIES.filter((c) => resources.filter((r) => (categoriesOf(r.item) as string[]).includes(c)).length >= 4).map((c) => ({
       url: url(categoryPath(c)),
     })),
+    ...alternativesSlugs().map((s) => ({ url: url(alternativesPath(s)), lastModified: new Date(ALTERNATIVES[s].checked) })),
     ...resources.map((r) => ({ url: url(itemPath.resources(r.slug)) })),
     ...designs.map((d) => ({ url: url(itemPath.designs(d.slug)), lastModified: new Date(d.item.added) })),
     ...ogImages.map((o) => ({ url: url(itemPath["og-images"](o.slug)), lastModified: new Date(o.item.added) })),

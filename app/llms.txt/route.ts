@@ -2,7 +2,8 @@ import { getAllPosts } from "@/lib/blog";
 import { SITE_URL } from "@/lib/seo";
 import { SECTIONS } from "@/lib/sections";
 import { CATEGORIES } from "@/types/resource";
-import { HUBS, categoryPath } from "@/lib/resource-seo";
+import { HUBS, alternativesPath, alternativesSlugs, alternativesTitle, categoryPath } from "@/lib/resource-seo";
+import ALTERNATIVES from "@/data/alternatives";
 import { itemPath, resourcesWithSlugs, skillsWithSlugs } from "@/lib/server/items";
 
 /**
@@ -27,6 +28,10 @@ export async function GET() {
     "## Resource categories",
     "",
     ...CATEGORIES.map((c) => `- [${HUBS[c].title}](${url(categoryPath(c))}): ${HUBS[c].description}`),
+    "",
+    "## Alternatives",
+    "",
+    ...alternativesSlugs().map((s) => `- [${alternativesTitle(s)}](${url(alternativesPath(s))}): ${ALTERNATIVES[s].description}`),
     "",
     "## Journal",
     "",

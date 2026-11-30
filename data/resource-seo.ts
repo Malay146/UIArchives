@@ -8,6 +8,8 @@
  * worth re-checking every few months.
  */
 export type ResourceSeo = {
+  /** How the name should read in running text, when the archive title differs (e.g. "shadcn/ui"). */
+  name?: string;
   /** <title> text before " | UIArchives". Aim for ≤ 55 characters. */
   title?: string;
   /** Meta description, ≤ 160 characters. */
@@ -16,6 +18,8 @@ export type ResourceSeo = {
   whatIs?: string;
   /** "Is X free?" answer. Only when checked. */
   pricing?: string;
+  /** The pricing answer in a few words, for the at-a-glance facts. */
+  priceShort?: string;
   /** "Who is X for?" answer. */
   bestFor?: string;
   /** Extra questions people search for. */
@@ -32,9 +36,10 @@ const CURATED: Record<string, ResourceSeo> = {
   "chakra-ui": {
     title: "What Is Chakra UI? Free React Library & Alternatives",
     description:
-      "Chakra UI is a free, open-source React component library built for accessibility. Learn what it is, how to start for free, and how it compares with MUI and shadcn/ui.",
+      "Chakra UI is a free, MIT-licensed React component library built for accessibility. What it is, how to learn it free, and how it compares with MUI and shadcn/ui.",
     whatIs:
       "Chakra UI is a free, open-source component library for React. It gives you accessible, themeable building blocks — layout primitives, buttons, forms, modals and more — that you style with props instead of writing CSS by hand. It's a popular choice for dashboards and SaaS apps that need to look consistent without a dedicated design system team.",
+    priceShort: "Free, MIT licence · optional paid Pro",
     pricing:
       "Yes. Chakra UI is free and open source under the MIT licence, so you can use it in personal and commercial projects. The team also sells Chakra UI Pro, an optional paid set of ready-made components and page templates.",
     bestFor:
@@ -53,11 +58,12 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-11-28",
   },
   "the-noun-project": {
-    title: "The Noun Project: Is It Free? Licence & Alternatives",
+    title: "Noun Project: Is It Free? Licence, NounPro & Alternatives",
     description:
-      "Is The Noun Project free? How its icon licence and attribution work, what NounPro adds, and the best free icon library alternatives for UI design.",
+      "Free only if you credit the creator (CC BY); NounPro removes attribution. How the licence works, plus open-source icon sets you can use with no credit.",
     whatIs:
       "The Noun Project is one of the largest icon libraries on the web, with millions of icons and photos made by a global community of designers. Icons come as SVG and PNG, and the collection covers almost any concept — which makes it a go-to when a UI icon set doesn't have the symbol you need.",
+    priceShort: "Free if you credit the creator · NounPro removes attribution",
     pricing:
       "Partly. You can download icons for free if you credit the creator (Creative Commons attribution). A paid NounPro subscription lets you use icons royalty-free without attribution and adds extras like recolouring and app plugins.",
     bestFor:
@@ -65,66 +71,83 @@ const CURATED: Record<string, ResourceSeo> = {
     faqs: [
       {
         q: "Do I need to credit The Noun Project?",
-        a: "If you use the free download, yes — you must credit the icon's creator as the Creative Commons licence requires. With a NounPro subscription you can use icons without attribution.",
+        a: "For a free download, yes: most icons are under Creative Commons Attribution, so you must credit the creator. A few are public domain and need no credit (check the licence on the icon's page). With NounPro you never need to credit.",
+      },
+      {
+        q: "How do I credit a Noun Project icon?",
+        a: "Use the format Noun Project recommends: \"Icon name by Creator name from Noun Project\", with \"Noun Project\" linked to the icon's page. On a website or app, put it on the same page as the icon or on an About or Credits page; in a slide deck, on the same slide or a final credits slide.",
       },
     ],
     guide: { title: "10 Best Noun Project & Flaticon Alternatives", href: "/blog/noun-project-flaticon-alternatives" },
-    checked: "2026-11-28",
+    alternatives: ["lucide", "tabler-icons", "flaticon", "iconoir", "icons8", "iconscout", "remix-icon", "3dicons"],
+    checked: "2026-12-01",
   },
   "skiper-ui": {
-    title: "Skiper UI: Free vs Pro Components & Alternatives",
+    title: "Skiper UI: Free vs Premium ($129 One-Time) & Alternatives",
     description:
-      "Skiper UI adds uncommon animated components to shadcn/ui projects. See what's free vs Pro, how to install it, and the best alternatives like Aceternity UI.",
+      "Skiper UI mixes free animated shadcn/ui components with 106+ premium ones ($129 one-time, lifetime updates). What you get free, and 8 alternatives compared.",
     whatIs:
       "Skiper UI is a collection of uncommon, animation-heavy React components built on top of shadcn/ui for Next.js projects. You install each component with the shadcn CLI, so the code lands in your project and you can edit it like your own.",
+    priceShort: "Some free · 106+ premium for $129 one-time",
     pricing:
-      "Partly. According to its site, Skiper UI offers 24+ free components and 54+ premium components, sold as a one-time purchase with lifetime updates.",
+      "Partly. Some Skiper UI components are free. Its 106+ premium components cost a one-time $129 (Premium) or $549 (Exclusive, adds a Figma file), with lifetime updates and no subscription.",
     bestFor: "Next.js and shadcn/ui developers who want distinctive animated components for landing pages and portfolios.",
     guide: { title: "Aceternity UI vs Magic UI vs Skiper UI", href: "/blog/aceternity-ui-vs-magic-ui" },
-    checked: "2026-11-28",
+    checked: "2026-12-01",
   },
   "aceternity-ui": {
-    title: "Aceternity UI: Free vs Pro, Examples & Alternatives",
+    title: "Aceternity UI: 200+ Free Components, Pro & Alternatives",
     description:
-      "Aceternity UI is a free library of animated Tailwind CSS and Motion components. What's free vs Pro, what it's good for, and the best Aceternity UI alternatives.",
+      "Aceternity UI's 200+ animated Tailwind + Motion components are free; Pro is a one-time $199 for blocks and templates. Who it suits, plus 8 alternatives.",
     whatIs:
       "Aceternity UI is a library of copy-paste React components built with Tailwind CSS and Motion (Framer Motion), known for eye-catching effects like spotlights, 3D cards, beams and parallax hero sections. It's widely used for landing pages and product launches.",
+    priceShort: "200+ free · Pro $199 one-time",
     pricing:
-      "The core component library is free to copy and paste. Aceternity UI Pro is an optional paid add-on with extra blocks and full templates.",
+      "Yes for the core library: its 200+ components are free to copy and paste. Aceternity UI Pro is an optional one-time $199 purchase (lifetime access) that adds 100+ premium blocks and 30+ templates.",
     bestFor: "Developers building landing pages, portfolios and launch sites who want bold animated effects without writing them from scratch.",
     guide: { title: "Aceternity UI vs Magic UI vs Skiper UI", href: "/blog/aceternity-ui-vs-magic-ui" },
-    checked: "2026-11-28",
+    checked: "2026-12-01",
   },
   flaticon: {
     title: "Flaticon: Is It Free? Attribution Rules & Alternatives",
     description:
-      "Is Flaticon free? How Flaticon's attribution rule works, what Premium adds, and the best free icon libraries to use instead for UI design.",
+      "Flaticon is free only if you credit the author and Flaticon; Premium removes that. What proper attribution looks like, plus free icon sets that need no credit.",
     whatIs:
       "Flaticon is a large icon and sticker marketplace from Freepik, with icons in PNG, SVG, EPS, PSD and icon-font formats. It's known for illustrated and colourful icon packs, which suit marketing sites and presentations more than minimal UI.",
+    priceShort: "Free if you credit the author · Premium removes attribution",
     pricing:
       "Partly. Free icons can be used if you credit the author and Flaticon. A Premium subscription removes the attribution requirement and unlocks premium icons.",
     bestFor: "Marketing sites, presentations and apps that want illustrated or colourful icons and can credit the author or pay for Premium.",
+    faqs: [
+      {
+        q: "How do I credit Flaticon icons?",
+        a: "On the free plan, credit the author and link to Flaticon. Flaticon's rule: write \"Designed by Flaticon\" when Flaticon made the icon, otherwise use the author's name. In an app, the credits screen or the app store description works. Premium, Premium+ and Pro subscribers don't need to credit anyone.",
+      },
+    ],
     guide: { title: "10 Best Noun Project & Flaticon Alternatives", href: "/blog/noun-project-flaticon-alternatives" },
-    checked: "2026-11-28",
+    alternatives: ["the-noun-project", "lucide", "tabler-icons", "icons8", "iconscout", "iconoir", "remix-icon", "3dicons"],
+    checked: "2026-12-01",
   },
   "motion-primitives": {
-    title: "Motion Primitives: Free React Animation Kit & Alternatives",
+    title: "Motion Primitives: Free Animation Kit, Pro & Alternatives",
     description:
-      "Motion-Primitives is an open-source kit of animated React components built with Motion and Tailwind CSS. What's included, what's free, and alternatives.",
+      "Motion-Primitives is a free, open-source kit of animated React components (Motion + Tailwind CSS) with an optional Pro. What's in it and alternatives.",
     whatIs:
       "Motion-Primitives is an open-source UI kit of animated components and effects for React, Next.js and Tailwind CSS, built on the Motion library. You copy each component into your project, so text effects, carousels, dialogs and transitions are ready to customise.",
     pricing:
       "Yes. Motion-Primitives is open source and free to copy into your projects. A separate paid Pro version offers extra components and templates.",
     bestFor: "React developers who want polished, subtle motion — not just flashy effects — that they can copy and adapt.",
     guide: { title: "Aceternity UI vs Magic UI vs Skiper UI", href: "/blog/aceternity-ui-vs-magic-ui" },
+    alternatives: ["aceternity-ui", "magic-ui", "animate-ui", "reactbits", "uselayouts", "cult-ui", "skiper-ui", "rare-ui"],
     checked: "2026-11-28",
   },
   "font-awesome": {
     title: "Font Awesome: Free vs Pro Icons & Best Alternatives",
     description:
-      "What you get with Font Awesome Free vs Pro, how its licence works, and the best open-source icon library alternatives like Lucide and Phosphor.",
+      "Font Awesome Free is free for commercial use (CC BY 4.0 icons); Pro adds thousands more icons. Licence explained, plus 8 free alternatives like Lucide.",
     whatIs:
       "Font Awesome is one of the most widely used icon libraries on the web. It offers icons as SVGs, an icon font and framework packages for React, Vue and Angular, with several styles such as solid, regular and brands.",
+    priceShort: "Free set for commercial use · Pro adds icons and styles",
     pricing:
       "Font Awesome Free is open source and free for commercial use (icons under CC BY 4.0, fonts under SIL OFL, code under MIT). Font Awesome Pro is a paid plan with thousands more icons and extra styles.",
     bestFor: "Projects that want a huge, familiar icon set with brand logos and framework support out of the box.",
@@ -132,11 +155,12 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-11-28",
   },
   "magic-ui": {
-    title: "Magic UI: Free Animated Components, Pro & Alternatives",
+    title: "Magic UI: 150+ Free Animated Components, Pro & Alternatives",
     description:
-      "Magic UI offers 150+ free, open-source animated React components for landing pages. What's free vs Pro, and the best Magic UI alternatives.",
+      "Magic UI's 150+ animated React components are free and open source; Pro adds landing-page templates. Who it suits, and 8 alternatives compared by price.",
     whatIs:
       "Magic UI is a collection of 150+ animated components and effects built with React, TypeScript, Tailwind CSS and Motion. It works alongside shadcn/ui, and is mostly used for marketing pages — marquees, animated beams, number tickers and text effects.",
+    priceShort: "150+ free, open source · paid Pro templates",
     pricing:
       "Yes, the 150+ components are free and open source. Magic UI Pro is an optional paid collection of blocks and landing-page templates.",
     bestFor: "Developers building startup landing pages who already use shadcn/ui and Tailwind CSS.",
@@ -144,6 +168,7 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-11-28",
   },
   shadcn: {
+    name: "shadcn/ui",
     title: "shadcn/ui: What It Is, How It Works & Alternatives",
     description:
       "shadcn/ui isn't a package — it copies accessible React + Tailwind components into your code. How it works, why it's free, and the best shadcn/ui alternatives.",
@@ -242,6 +267,7 @@ const CURATED: Record<string, ResourceSeo> = {
       "MUI is the React component library based on Material Design. What's free in MUI Core, what MUI X adds, and the best MUI alternatives.",
     whatIs:
       "MUI is a React component library best known for Material UI, its implementation of Google's Material Design. It offers a large set of production-ready components plus MUI X, with advanced pieces like a data grid, date pickers and charts.",
+    priceShort: "Core free (MIT) · MUI X Pro and Premium are paid",
     pricing:
       "Material UI (MUI Core) is free and open source under the MIT licence. MUI X has free community components plus paid Pro and Premium tiers for advanced features.",
     checked: "2026-11-28",
@@ -265,7 +291,7 @@ const CURATED: Record<string, ResourceSeo> = {
   "animate-ui": {
     title: "Animate UI: Open-Source Animated React Components",
     description:
-      "Animate UI is an open-source distribution of animated React components built with Tailwind CSS and Motion, installed via the shadcn CLI. Features and alternatives.",
+      "Animate UI is an open-source set of animated React components built with Tailwind CSS and Motion, installed via the shadcn CLI. Features and alternatives.",
     whatIs:
       "Animate UI is an open-source collection of fully animated React components — buttons, tabs, dialogs, text and background effects — built with TypeScript, Tailwind CSS and Motion. Like shadcn/ui, you install each component with the shadcn CLI, so the code lives in your project and you can change it.",
     pricing: "Yes. Animate UI is open source and free to use.",
@@ -302,6 +328,7 @@ const CURATED: Record<string, ResourceSeo> = {
       "GSAP is a high-performance JavaScript animation library, now free including all plugins. What it does, how it compares with Motion, and alternatives.",
     whatIs:
       "GSAP (GreenSock Animation Platform) is a professional JavaScript animation library for animating anything the browser can render — CSS, SVG, canvas and WebGL — with precise timelines. Plugins like ScrollTrigger, SplitText and MorphSVG cover scroll animations, text effects and shape morphing.",
+    priceShort: "Free, including all plugins and commercial use",
     pricing:
       "Yes. Since Webflow acquired GreenSock, GSAP and all of its plugins — including the formerly paid ones — are free to use, including commercially.",
     bestFor: "Complex, timeline-driven and scroll-based animation on any framework, or none.",
@@ -312,7 +339,7 @@ const CURATED: Record<string, ResourceSeo> = {
     description:
       "Radix UI offers unstyled, accessible React primitives, icons and colour scales. What it is, how shadcn/ui builds on it, and the best alternatives.",
     whatIs:
-      "Radix UI is a set of unstyled, accessible React primitives — dialogs, dropdowns, tabs, popovers, sliders and more — that handle keyboard navigation, focus and ARIA for you, while you supply the styling. It also publishes Radix Themes, Radix Icons and Radix Colors. shadcn/ui is built on top of Radix primitives.",
+      "Radix UI is a set of unstyled, accessible React primitives — dialogs, dropdowns, tabs, popovers, sliders and more — that handle keyboard navigation, focus and ARIA for you, while you supply the styling. It also publishes Radix Themes, Radix Icons and Radix Colors. shadcn/ui has long used Radix primitives; since July 2026 new shadcn/ui projects default to Base UI, with Radix still supported.",
     pricing: "Yes. Radix UI is free and open source.",
     checked: "2026-11-28",
   },
@@ -381,6 +408,22 @@ const CURATED: Record<string, ResourceSeo> = {
     description:
       "Olivier Larose is a Montreal design engineer sharing free web animation tutorials with Next.js, GSAP and Motion. What you'll learn and similar creators.",
     checked: "2026-11-28",
+  },
+  icons8: {
+    pricing: "Partly. Free icons require a link to Icons8 wherever you use them; any paid plan removes the link requirement.",
+    checked: "2026-12-01",
+  },
+  iconscout: {
+    pricing: "Partly. Free assets require you to credit the contributor (IconScout shows the credit text when you download); premium assets and plans are paid.",
+    checked: "2026-12-01",
+  },
+  lineicons: {
+    pricing: "Partly. Lineicons mixes free and premium icons (31,000+ in total); paid plans for the Pro icons start at $59.",
+    checked: "2026-12-01",
+  },
+  "21st-dev": {
+    pricing: "Free to browse and copy components; 21st also offers paid plans.",
+    checked: "2026-12-01",
   },
   mozayk: {
     title: "mozayk: Free Mosaic & Grid Pattern Generator",

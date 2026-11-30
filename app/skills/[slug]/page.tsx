@@ -79,6 +79,12 @@ export default async function Page({ params }: Props) {
         related={related}
         relatedTitle="More agent skills"
       >
+        <p className="mt-10 text-[15px] text-fg-2">
+          Comparing skills for UI work in Claude Code, Codex or Cursor?{" "}
+          <a href="/blog/best-agent-skills-for-ui-design" className="link font-medium text-fg">
+            The best agent skills for UI design, ranked
+          </a>
+        </p>
         {s.skills.length > 0 && (
           <section className="mt-10">
             <h2 className="mb-3 text-fg-3">Included skills ({s.skills.length})</h2>

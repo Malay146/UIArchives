@@ -19,6 +19,7 @@ export function ItemPage({
   title,
   subtitle,
   lead,
+  glance,
   visual,
   actions,
   media,
@@ -33,6 +34,8 @@ export function ItemPage({
   subtitle?: React.ReactNode;
   /** One or two sentences: what this is and who it's for. */
   lead?: React.ReactNode;
+  /** Key facts right under the lead, answer-first (price, best for, …). */
+  glance?: DetailRow[];
   /** Small mark beside the title (logo, avatar, icon). */
   visual?: React.ReactNode;
   actions?: React.ReactNode;
@@ -91,6 +94,17 @@ export function ItemPage({
 
             {lead && <p className="mt-6 max-w-[62ch] text-[15px] leading-[1.75] text-fg-2 text-pretty">{lead}</p>}
 
+            {glance && glance.length > 0 && (
+              <dl className="mt-6 grid max-w-[62ch] gap-x-6 gap-y-2 text-[15px] sm:grid-cols-[max-content_1fr]">
+                {glance.map((g) => (
+                  <div key={g.label} className="contents">
+                    <dt className="text-fg-3">{g.label}</dt>
+                    <dd className="text-fg-2 text-pretty">{g.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
             {actions && <div className="mt-6 flex flex-wrap gap-2">{actions}</div>}
 
             {media && <div className="mt-8">{media}</div>}
@@ -110,7 +124,7 @@ export function ItemPage({
             </section>
 
             {related && related.length > 0 && (
-              <section className="mt-12">
+              <section id="alternatives" className="mt-12 scroll-mt-20">
                 <h2 className="mb-3 text-fg-3">{relatedTitle ?? `More in ${s.label}`}</h2>
                 <ul className="grid gap-px overflow-hidden rounded-lg bg-[var(--line)] shadow-[0_0_0_1px_var(--line)] sm:grid-cols-2">
                   {related.map((r) => (

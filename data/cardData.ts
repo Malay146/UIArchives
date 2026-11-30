@@ -13,7 +13,7 @@ export const cardData: UiCardData[] = [
   {
     title: "Shadcn",
     description:
-      "Shadcn (often written as shadcn/ui) is a popular component library for React and Next.js projects that provides beautifully designed, accessible, and customizable UI components built using Tailwind CSS and Radix UI.",
+      "Shadcn (often written as shadcn/ui) is a popular component library for React and Next.js projects that provides beautifully designed, accessible, and customizable UI components built with Tailwind CSS on accessible primitives (Base UI, Radix UI or React Aria).",
     tag: ["Components", "React", "Tailwind CSS", "Radix UI", "Open Source"],
     image:
       "https://res.cloudinary.com/ddbpvv06y/image/upload/v1764147017/shadcn_et4nfj.png", // Place your image in /public folder

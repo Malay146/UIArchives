@@ -11,6 +11,7 @@
 import { CATEGORIES, categoriesOf, isSocial, primaryCategory, tagsOf, type Category, type UiCardData } from "@/types/resource";
 import { slugify } from "@/lib/slug";
 import CURATED, { type ResourceSeo } from "@/data/resource-seo";
+import ALTERNATIVES from "@/data/alternatives";
 
 export type { ResourceSeo };
 
@@ -22,6 +23,38 @@ export const clip = (s: string, n = 155) => (s.length > n ? `${s.slice(0, n - 1)
 export const firstSentence = (s: string) => (s.match(/^.+?[.!?](\s|$)/)?.[0] ?? s).trim();
 
 export const curatedSeo = (slug: string): ResourceSeo | undefined => CURATED[slug];
+
+/**
+ * Short price label for tables ("Free", "Free + paid", "Paid (some free)"), read
+ * from the checked pricing line first, then the "Open Source" tag. Undefined
+ * when we hold no fact — never guessed.
+ */
+export function priceLabel(r: UiCardData, slug: string): string | undefined {
+  const p = curatedSeo(slug)?.pricing?.trim();
+  if (p) {
+    if (/^(yes|every element)\b/i.test(p))
+      return /\b(optional paid|separate paid|also sells|pro\b)|motion\+/i.test(p)
+        ? "Free + paid"
+        : /open source|\bMIT\b/i.test(p)
+        ? "Free, open source"
+        : "Free";
+    if (/^(partly|free to try|its components are free|the core)/i.test(p)) return "Free + paid";
+    if (/^mostly paid/i.test(p)) return "Paid (some free)";
+    if (/^free for open-source/i.test(p)) return "Free for OSS, paid otherwise";
+    if (/^free to browse/i.test(p)) return "Free + paid plans";
+    if (/\bfree\b/i.test(p) && /\b(pro|paid|premium)\b/i.test(p)) return "Free + paid";
+    if (/\bfree\b/i.test(p)) return "Free";
+  }
+  if (tagsOf(r).some((t) => /^open source$/i.test(t))) return "Free, open source";
+  return undefined;
+}
+
+/** /alternatives/<slug>, for resources that have a hand-written alternatives page. */
+export const alternativesPath = (slug: string) => `/alternatives/${slug}`;
+export const hasAlternativesPage = (slug: string) => slug in ALTERNATIVES;
+export const alternativesSlugs = () => Object.keys(ALTERNATIVES);
+export const alternativesTitle = (slug: string) =>
+  ALTERNATIVES[slug].title.replace("{n}", String(ALTERNATIVES[slug].picks.length));
 
 type WithSlug = { item: UiCardData; slug: string };
 
@@ -36,7 +69,10 @@ export function alternativesFor(target: WithSlug, all: WithSlug[], n = 8): WithS
   const cats = new Set<string>(categoriesOf(r));
   const tags = new Set(tagsOf(r).map((t) => t.toLowerCase()));
   const social = isSocial(r);
-  const pinned = curatedSeo(target.slug)?.alternatives ?? [];
+  // Hand-picked lists win: the curated pins, else the alternatives page's picks.
+  const pinned = [
+    ...new Set([...(curatedSeo(target.slug)?.alternatives ?? []), ...(ALTERNATIVES[target.slug]?.picks.flatMap((p) => (p.slug ? [p.slug] : [])) ?? [])]),
+  ];
 
   const scored = all
     .filter((x) => x.item !== r && isSocial(x.item) === social)
@@ -52,7 +88,9 @@ export function alternativesFor(target: WithSlug, all: WithSlug[], n = 8): WithS
     })
     .filter((v) => v.s >= 10)
     .sort((a, b) => b.s - a.s || a.i - b.i);
-  return scored.slice(0, n).map((v) => v.x);
+  // A full hand-picked list beats padding it with loosely related matches.
+  const picked = scored.filter((v) => v.s >= 900);
+  return (picked.length >= 6 ? picked : scored).slice(0, n).map((v) => v.x);
 }
 
 const list = (names: string[]) =>
@@ -62,8 +100,21 @@ export function resourceTitle(r: UiCardData, slug: string, altCount: number) {
   const c = curatedSeo(slug);
   if (c?.title) return c.title;
   if (isSocial(r)) return `${r.title} — design creator to follow on X`;
-  if (altCount >= 3) return `${r.title}: Features, Use Cases & ${altCount} Alternatives (${YEAR})`;
-  return `${r.title}: ${primaryCategory(r)} — Features & Use Cases`;
+  // Promise only what the page holds: the price answer when we have one, and the alternatives list.
+  const price = priceLabel(r, slug);
+  if (altCount >= 3) {
+    const t =
+      price && /^free(, open source)?$/i.test(price)
+        ? `${r.title}: ${price === "Free" ? "Free" : "Free & Open Source"} + ${altCount} Alternatives (${YEAR})`
+        : price
+        ? `${r.title}: Is It Free? + ${altCount} Alternatives (${YEAR})`
+        : `${r.title}: What It Is & ${altCount} Alternatives (${YEAR})`;
+    // Long names: drop the year, then the middle, so the title isn't cut off in results.
+    if (t.length <= 60) return t;
+    const noYear = t.replace(` (${YEAR})`, "");
+    return noYear.length <= 60 ? noYear : `${r.title} & ${altCount} Alternatives`;
+  }
+  return `What Is ${r.title}? ${primaryCategory(r)} Explained`;
 }
 
 export function resourceDescription(r: UiCardData, slug: string, alts: string[]) {
@@ -78,18 +129,16 @@ export function resourceDescription(r: UiCardData, slug: string, alts: string[])
 export type Faq = { q: string; a: string };
 
 /** Visible Q&A for the page (and FAQPage data). Only facts we hold. */
-export function resourceFaqs(r: UiCardData, slug: string, alts: string[]): Faq[] {
+export function resourceFaqs(r: UiCardData, slug: string, alts: string[], freeAlts: string[] = [], pricedAlts = 0): Faq[] {
   const c = curatedSeo(slug);
   if (isSocial(r)) return [];
-  const cat = primaryCategory(r).toLowerCase();
-  // The page lead already answers "what is it"; repeat it only when the lead is the longer curated version.
-  const out: Faq[] = c?.whatIs ? [{ q: `What is ${r.title}?`, a: r.description }] : [];
+  // "What is it" is the page lead and "who is it for" sits in the at-a-glance facts, so neither repeats here.
+  const out: Faq[] = [];
   if (c?.pricing) out.push({ q: `Is ${r.title} free?`, a: c.pricing });
-  if (c?.bestFor) out.push({ q: `Who is ${r.title} for?`, a: c.bestFor });
   if (alts.length >= 2)
     out.push({
       q: `What are the best ${r.title} alternatives?`,
-      a: `Popular alternatives to ${r.title} include ${list(alts.slice(0, 5))}. Each one is hand-picked on UIArchives${cat === "uncategorized" ? "" : ` and listed under ${primaryCategory(r)}`} — open any of them to compare what they offer.`,
+      a: `Popular alternatives to ${r.title} include ${list(alts.slice(0, 5))}.${freeAlts.length >= 2 ? ` Fully free options among them: ${list(freeAlts.slice(0, 4))}.` : ""}${pricedAlts >= 3 ? " The full list below shows what each one costs." : ""}`,
     });
   return [...out, ...(c?.faqs ?? [])];
 }
