@@ -3,6 +3,7 @@ import { createItem, logRun, reviewItem } from "@/lib/server/db";
 import { enrich, appStoreError } from "@/lib/server/enrich";
 import { SECTION_SCHEMAS, isSectionKey, validate, MIN_SKILL_STARS } from "@/lib/section-schemas";
 import { captureServer } from "@/lib/server/analytics";
+import { storeRemote } from "@/lib/server/media";
 
 /**
  * The owner's own links. Everything is published straight away — the caller
@@ -45,6 +46,15 @@ export async function POST(req: Request) {
       continue;
     }
     for (const k of ["image", "video", "poster"]) if (typeof it.data[k] === "string") data[k] = it.data[k] as string;
+    // A remote image URL (e.g. a lighter variant of a page's og:image) is
+    // copied into our own media so the card never hotlinks.
+    if (typeof data.image === "string" && /^https?:\/\//.test(data.image)) {
+      data.image = await storeRemote(`${it.section}/${crypto.randomUUID().slice(0, 8)}`, data.image).catch(() => "");
+      if (!data.image) {
+        results.push({ section: it.section, status: "invalid", error: "Couldn't fetch the image URL" });
+        continue;
+      }
+    }
     const enriched = await enrich(it.section, data, crypto.randomUUID().slice(0, 8));
     if (it.section === "skills" && Number(enriched.stars ?? 0) < MIN_SKILL_STARS) {
       results.push({ section: it.section, status: "invalid", error: `Skills need ${MIN_SKILL_STARS.toLocaleString("en-US")}+ GitHub stars` });

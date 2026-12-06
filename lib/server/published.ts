@@ -11,8 +11,8 @@ import { dedupeKey, type ItemData, type SectionKey } from "@/lib/section-schemas
 /**
  * What each public section shows: the hand-curated data files plus
  * everything approved (newest last, so catalogue numbers for existing
- * entries never shift). Resources are the exception: newest first, with
- * uibrik pinned on top.
+ * entries never shift). Resources follow the same order, with uibrik
+ * pinned on top.
  *
  * Every list is de-duplicated by the same identity used on submit and
  * approval (website, X post, page, App Store id, repo), so nothing appears
@@ -47,14 +47,10 @@ export async function getResources(): Promise<UiCardData[]> {
   // Full link (not just the domain) so two curated pages on one site both show.
   // De-duplicate in the original order so the static entry wins a clash.
   const all = uniqueBy([...staticResources, ...extra], (r) => [dedupeKey(r.links?.website || r.links?.twitter || ""), norm(r.title)]);
-  // Newest first: approved items (most recently added on top), then the static
-  // list from its last-added entry back. uibrik is always pinned first.
-  const fromStatic = new Set(staticResources);
+  // Oldest first, newest at the bottom: the static list in file order, then
+  // approved items by approval date. uibrik is always pinned first.
   const isPinned = (r: UiCardData) => PINNED.includes(norm(r.title));
-  const pinned = all.filter(isPinned);
-  const approved = all.filter((r) => !fromStatic.has(r) && !isPinned(r)).reverse();
-  const curated = all.filter((r) => fromStatic.has(r) && !isPinned(r)).reverse();
-  return [...pinned, ...approved, ...curated];
+  return [...all.filter(isPinned), ...all.filter((r) => !isPinned(r))];
 }
 
 export async function getDesigns(): Promise<DesignClip[]> {
