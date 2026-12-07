@@ -117,7 +117,10 @@ export function resourceTitle(r: UiCardData, slug: string, altCount: number) {
   // Few alternatives: promise what the page does hold (what it is, the price when known).
   const named = altCount >= 1 ? `${r.title}: What It Is${price ? ", Price" : ""} & Alternatives` : `${r.title}: What It Is${price ? " & Price" : ""}`;
   if (named.length <= 60) return named;
-  return price ? `${r.title}: What It Is & Price`.slice(0, 60) : `${r.title}: What It Is`.slice(0, 60);
+  const fallback = price ? `${r.title}: What It Is & Price` : `${r.title}: What It Is`;
+  if (fallback.length <= 60) return fallback;
+  const cut = fallback.slice(0, 60);
+  return cut.slice(0, Math.max(cut.lastIndexOf(" "), 1)).replace(/[\s:,&-]+$/, "");
 }
 
 export function resourceDescription(r: UiCardData, slug: string, alts: string[]) {

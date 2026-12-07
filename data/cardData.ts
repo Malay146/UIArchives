@@ -749,7 +749,7 @@ export const cardData: UiCardData[] = [
   {
     title: "Aceternity UI",
     description:
-      "Aceternity UI offers 200+ free, copy-paste animated components and blocks for React and Next.js — built with Tailwind CSS and Motion.",
+      "Aceternity UI offers 118+ free, copy-paste animated components and blocks for React and Next.js — built with Tailwind CSS and Motion.",
     tag: ["Components", "Animation", "React", "Next.js", "Tailwind CSS"],
     image:
       "https://res.cloudinary.com/ddbpvv06y/image/upload/v1764146927/aceternityui_hkvljh.png",

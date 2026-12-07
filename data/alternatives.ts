@@ -41,7 +41,7 @@ const ALTERNATIVES: Record<string, AlternativesPage> = {
     description:
       "Free and paid Aceternity UI alternatives for animated React: Magic UI, Motion Primitives, React Bits, Skiper UI and more, compared by price and style.",
     intro:
-      "Aceternity UI is great for bold landing-page effects, but its components look recognisable and the best blocks sit behind Pro. These alternatives give you animated React and Tailwind CSS components with a different look, more subtle motion, or a fully free licence.",
+      "Aceternity UI is great for bold landing-page effects, but its components look recognisable and the best blocks sit behind the paid All-Access plan. These alternatives give you animated React and Tailwind CSS components with a different look, more subtle motion, or a fully free licence.",
     picks: [
       { slug: "magic-ui", why: "150+ free, open-source animated components that sit next to shadcn/ui. Closest match in scope, with a calmer, more product-like style.", bestFor: "Startup landing pages" },
       { slug: "motion-primitives", why: "Smaller, subtler components built with Motion. Good when you want polish rather than spectacle.", bestFor: "Subtle product motion" },
@@ -66,7 +66,7 @@ const ALTERNATIVES: Record<string, AlternativesPage> = {
     intro:
       "Magic UI is a strong free option for landing-page animation, but many shadcn/ui sites now use the same marquees and beams. These alternatives offer different effects, subtler motion for apps, or more ready-made blocks.",
     picks: [
-      { slug: "aceternity-ui", why: "200+ free copy-paste components with bolder effects — spotlights, 3D cards, beams and parallax heroes. Pro is a one-time $199.", bestFor: "Bold hero sections" },
+      { slug: "aceternity-ui", why: "118+ free copy-paste components with bolder effects — spotlights, 3D cards, beams and parallax heroes. Premium blocks are in the paid All-Access plan.", bestFor: "Bold hero sections" },
       { slug: "motion-primitives", why: "Subtle, well-made Motion components for product UI rather than marketing pages.", bestFor: "Product UI motion" },
       { slug: "reactbits", why: "Free text animations, backgrounds and interactive cards with live demos.", bestFor: "Text effects" },
       { slug: "skiper-ui", why: "Uncommon animated components on top of shadcn/ui: a free set, plus 106+ premium ones for a one-time $129.", bestFor: "Unusual interactions" },
@@ -89,7 +89,7 @@ const ALTERNATIVES: Record<string, AlternativesPage> = {
     intro:
       "Most of Skiper UI's components are in its paid Premium set ($129 one-time). If you want a fully free option, a bigger catalogue, or a calmer style, these animated React and shadcn/ui libraries are the ones to look at.",
     picks: [
-      { slug: "aceternity-ui", why: "200+ free animated Tailwind + Motion components — the biggest free catalogue here — with an optional $199 lifetime Pro.", bestFor: "Large free catalogue" },
+      { slug: "aceternity-ui", why: "118+ free animated Tailwind + Motion components — the biggest free catalogue here — with an optional paid All-Access plan.", bestFor: "Large free catalogue" },
       { slug: "magic-ui", why: "150+ free, open-source animated components designed to sit beside shadcn/ui.", bestFor: "shadcn/ui landing pages" },
       { slug: "motion-primitives", why: "Open-source, subtle Motion components you copy into your project.", bestFor: "Subtle motion" },
       { slug: "reactbits", why: "Free text effects, animated backgrounds and interactive cards.", bestFor: "Text and backgrounds" },
@@ -112,7 +112,7 @@ const ALTERNATIVES: Record<string, AlternativesPage> = {
     intro:
       "Chakra UI makes theming easy with style props, but teams often move on for Tailwind CSS, a bigger component set, or full control of the code. These are the React UI libraries people switch to most, and why.",
     picks: [
-      { name: "Mantine", href: "https://mantine.dev", price: "Free, open source", why: "A free, MIT-licensed React library with 120+ components and 70+ hooks, styled without Tailwind. Its style-props API is the closest to Chakra UI's, which makes it a natural switch.", bestFor: "Batteries-included React" },
+      { name: "Mantine", href: "https://mantine.dev", price: "Free, open source", why: "A free, MIT-licensed React library with 120+ components and 70+ hooks, styled without Tailwind. Its style-props API is the closest to Chakra UI's, which makes it a natural switch.", bestFor: "Closest API to Chakra" },
       { slug: "shadcn", why: "It copies accessible, Tailwind-styled components into your codebase, so you own and edit them. The default choice for many new Next.js apps.", bestFor: "Full control + Tailwind" },
       { slug: "mui", why: "The largest set of production-ready React components, based on Material Design, plus MUI X for data grids and date pickers.", bestFor: "Big apps and dashboards" },
       { slug: "radix-ui", why: "Unstyled, accessible primitives — keyboard, focus and ARIA handled — so you bring your own design system.", bestFor: "Custom design systems" },

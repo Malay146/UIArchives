@@ -103,14 +103,14 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-12-01",
   },
   "aceternity-ui": {
-    title: "Aceternity UI Free? 200+ Components, Pro $199 One-Time",
+    title: "Aceternity UI Free? 118+ Components, All-Access Plan",
     description:
-      "Aceternity UI's 200+ animated Tailwind + Motion components are free; a one-time $199 buys lifetime access to premium blocks. Who it suits.",
+      "Aceternity UI's 118+ animated Tailwind + Motion components are free; the paid All-Access plan adds premium blocks and templates. Who it suits.",
     whatIs:
       "Aceternity UI is a library of copy-paste React components built with Tailwind CSS and Motion (Framer Motion), known for eye-catching effects like spotlights, 3D cards, beams and parallax hero sections. It's widely used for landing pages and product launches.",
-    priceShort: "200+ free · Lifetime access $199 one-time",
+    priceShort: "118+ free · paid All-Access plan",
     pricing:
-      "Yes for the core library: its 200+ components are free to copy and paste. Aceternity UI's paid plans are optional one-time purchases: Lifetime Access is $199 (a 1-year licence is $169) and adds 200+ premium blocks, 15+ templates and 5 full landing pages.",
+      "Yes for the core library: its 118+ components are free to copy and paste. The optional paid All-Access plan adds premium blocks, templates and full landing pages; it has been listed at $169 for one year or $199 lifetime at current sale prices, so check the pricing page.",
     bestFor: "Developers building landing pages, portfolios and launch sites who want bold animated effects without writing them from scratch.",
     guide: { title: "Aceternity UI vs Magic UI vs Skiper UI", href: "/blog/aceternity-ui-vs-magic-ui" },
     checked: "2026-12-07",
