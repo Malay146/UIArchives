@@ -29,9 +29,12 @@ export async function GET() {
     "",
     ...CATEGORIES.map((c) => `- [${HUBS[c].title}](${url(categoryPath(c))}): ${HUBS[c].description}`),
     "",
-    "## Alternatives",
+    "## Comparisons",
     "",
-    ...alternativesSlugs().map((s) => `- [${alternativesTitle(s)}](${url(alternativesPath(s))}): ${ALTERNATIVES[s].description}`),
+    ...alternativesSlugs().map((s) => {
+      const top = ALTERNATIVES[s].picks.slice(0, 3).map((p) => p.bestFor.toLowerCase());
+      return `- [${alternativesTitle(s)}](${url(alternativesPath(s))}): ${ALTERNATIVES[s].description} Verdict by use case: ${top.join("; ")}.`;
+    }),
     "",
     "## Journal",
     "",

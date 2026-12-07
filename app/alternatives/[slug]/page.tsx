@@ -156,7 +156,21 @@ export default async function Page({ params }: Props) {
             <h1 className="mt-8 text-[22px] leading-tight font-medium tracking-[-0.02em] text-balance">
               {picks.length} best {name} alternatives
             </h1>
-            <p className="mt-4 max-w-[62ch] text-[15px] leading-[1.75] text-fg-2 text-pretty">{page.intro}</p>
+            {/* Verdict first: the top three picks and what each is best for, before the longer intro. */}
+            <p className="mt-4 max-w-[62ch] rounded-lg bg-hover px-4 py-3 text-[15px] leading-[1.6] text-fg text-pretty">
+              <span className="font-medium">Short answer:</span>{" "}
+              {picks.slice(0, 3).map((p, i) => (
+                <span key={p.key}>
+                  {i > 0 && (i === Math.min(picks.length, 3) - 1 ? " and " : ", ")}
+                  <a href={`#${p.key}`} className="link font-medium">
+                    {p.name}
+                  </a>{" "}
+                  for {p.bestFor.toLowerCase()}
+                </span>
+              ))}
+              .
+            </p>
+            <p className="mt-3 max-w-[62ch] text-[15px] leading-[1.75] text-fg-2 text-pretty">{page.intro}</p>
             <p className="mt-3 text-[13px] text-fg-3">
               Each one opened and checked by hand · updated {checked}
             </p>

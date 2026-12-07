@@ -106,9 +106,9 @@ const ALTERNATIVES: Record<string, AlternativesPage> = {
     checked: "2026-12-01",
   },
   "chakra-ui": {
-    title: "{n} Best Chakra UI Alternatives for React (2026)",
+    title: "Chakra UI Alternatives: {n} Best Picks for React (2026)",
     description:
-      "The best Chakra UI alternatives for React: shadcn/ui, MUI, Radix UI, daisyUI and more — what each is best for, what's free, and how to pick one.",
+      "Best Chakra UI alternative: Mantine for the closest API, shadcn/ui for Tailwind, MUI for big apps. 7 picks compared with what each is best for.",
     intro:
       "Chakra UI makes theming easy with style props, but teams often move on for Tailwind CSS, a bigger component set, or full control of the code. These are the React UI libraries people switch to most, and why.",
     picks: [
