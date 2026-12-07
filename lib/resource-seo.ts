@@ -33,7 +33,7 @@ export function priceLabel(r: UiCardData, slug: string): string | undefined {
   const p = curatedSeo(slug)?.pricing?.trim();
   if (p) {
     if (/^(yes|every element)\b/i.test(p))
-      return /\b(optional paid|separate paid|also sells|pro\b)|motion\+/i.test(p)
+      return /\b(optional paid|separate paid|paid plans|also sells|pro\b)|motion\+/i.test(p)
         ? "Free + paid"
         : /open source|\bMIT\b/i.test(p)
         ? "Free, open source"

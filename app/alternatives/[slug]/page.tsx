@@ -11,7 +11,7 @@ import { JsonLd, breadcrumbs, collectionPage, SITE_NAME } from "@/lib/seo";
 import { alternativesPath, curatedSeo, priceLabel } from "@/lib/resource-seo";
 import { hostOf, linkLabel, outboundHref } from "@/types/resource";
 import { slugify } from "@/lib/slug";
-import ALTERNATIVES from "@/data/alternatives";
+import ALTERNATIVES, { bestForInline } from "@/data/alternatives";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -98,7 +98,7 @@ export default async function Page({ params }: Props) {
   const faqs = [
     {
       q: `What is the best alternative to ${name}?`,
-      a: `Our top pick is ${picks[0].name}. ${picks[0].why}${picks[1] ? ` The runner-up is ${picks[1].name} (best for: ${picks[1].bestFor.toLowerCase()}).` : ""}`,
+      a: `Our top pick is ${picks[0].name}. ${picks[0].why}${picks[1] ? ` The runner-up is ${picks[1].name} (best for: ${bestForInline(picks[1].bestFor)}).` : ""}`,
     },
     ...(free.length >= 2
       ? [{ q: `Are there free alternatives to ${name}?`, a: `Yes. ${andList(free.map((p) => p.name))} are free to use.` }]
@@ -165,7 +165,7 @@ export default async function Page({ params }: Props) {
                   <a href={`#${p.key}`} className="link font-medium">
                     {p.name}
                   </a>{" "}
-                  for {p.bestFor.toLowerCase()}
+                  for {bestForInline(p.bestFor)}
                 </span>
               ))}
               .

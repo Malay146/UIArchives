@@ -204,4 +204,9 @@ const ALTERNATIVES: Record<string, AlternativesPage> = {
   },
 };
 
+/** A pick's "best for" label mid-sentence: lowercase the first letter, but keep names like Tailwind or Vue. */
+export function bestForInline(s: string) {
+  return /^(Tailwind|Vue|React|MUI)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
+}
+
 export default ALTERNATIVES;

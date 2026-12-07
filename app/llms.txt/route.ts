@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/seo";
 import { SECTIONS } from "@/lib/sections";
 import { CATEGORIES } from "@/types/resource";
 import { HUBS, alternativesPath, alternativesSlugs, alternativesTitle, categoryPath } from "@/lib/resource-seo";
-import ALTERNATIVES from "@/data/alternatives";
+import ALTERNATIVES, { bestForInline } from "@/data/alternatives";
 import { itemPath, resourcesWithSlugs, skillsWithSlugs } from "@/lib/server/items";
 
 /**
@@ -32,7 +32,7 @@ export async function GET() {
     "## Comparisons",
     "",
     ...alternativesSlugs().map((s) => {
-      const top = ALTERNATIVES[s].picks.slice(0, 3).map((p) => p.bestFor.toLowerCase());
+      const top = ALTERNATIVES[s].picks.slice(0, 3).map((p) => bestForInline(p.bestFor));
       return `- [${alternativesTitle(s)}](${url(alternativesPath(s))}): ${ALTERNATIVES[s].description} Verdict by use case: ${top.join("; ")}.`;
     }),
     "",
