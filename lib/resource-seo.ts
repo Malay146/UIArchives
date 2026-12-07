@@ -155,7 +155,7 @@ export function resourceFaqs(r: UiCardData, slug: string, alts: string[], freeAl
 // Category hubs: /categories/<slug>
 // ---------------------------------------------------------------------------
 
-type Hub = { title: string; h1: string; description: string; intro: string };
+type Hub = { title: string; h1: string; description: string; intro: string; guides?: { title: string; href: string }[] };
 
 /** Search-facing copy per directory category. */
 export const HUBS: Record<Category, Hub> = {
@@ -172,6 +172,10 @@ export const HUBS: Record<Category, Hub> = {
     description: "The frameworks, CSS libraries and UI foundations designers and frontend developers build on — hand-picked and compared in one list.",
     intro:
       "Frameworks and CSS libraries are the foundation everything else sits on: how you style, structure and render an interface. These are the ones we'd reach for, from utility-first CSS to full React UI systems.",
+    guides: [
+      { title: "Best React UI libraries in 2026", href: "/blog/best-react-ui-libraries-2026" },
+      { title: "50 APIs with real use cases and project ideas", href: "/blog/50-apis-for-real-products" },
+    ],
   },
   Animation: {
     title: `Best Animation Libraries for React & the Web (${YEAR})`,

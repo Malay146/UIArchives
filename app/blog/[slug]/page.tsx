@@ -12,6 +12,12 @@ import { toGenre } from "@/lib/journal-genres";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://uiarchives.com";
 
+/** Posts that rank a list of things: heading pattern whose first group is the item's name. */
+const LISTICLE_HEADINGS: Record<string, RegExp> = {
+  "50-apis-for-real-products": /^### \d+\. (.+)$/gm,
+  "best-react-ui-libraries-2026": /^## \d+\. ([^:\n]+)/gm,
+};
+
 interface PostPageProps {
   params: Promise<{ slug: string }>;
 }
@@ -206,6 +212,20 @@ export default async function PostPage({ params }: PostPageProps) {
       }
     : null;
 
+  // ItemList JSON-LD for ranked listicles, read from their numbered headings ("### 1. OpenAI", "## 2. Aceternity UI: The Tailwind Masters").
+  const listItems = LISTICLE_HEADINGS[post.slug]
+    ? [...post.content.matchAll(LISTICLE_HEADINGS[post.slug])].map((m) => m[1].replace(/[*`]/g, "").trim())
+    : [];
+  const itemListJsonLd = listItems.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: title,
+        numberOfItems: listItems.length,
+        itemListElement: listItems.map((name, i) => ({ "@type": "ListItem", position: i + 1, name })),
+      }
+    : null;
+
   // Breadcrumb JSON-LD
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -242,6 +262,12 @@ export default async function PostPage({ params }: PostPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
+      {itemListJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd).replace(/</g, "\\u003c") }}
+        />
+      )}
       {faqJsonLd && (
         <script
           type="application/ld+json"

@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const items = await itemsIn(cat);
   const path = categoryPath(cat);
   return {
-    title: hub.title,
+    title: { absolute: hub.title },
     description: hub.description,
     alternates: { canonical: path },
     // A category with too few entries is thin; keep it out of the index until it grows.
@@ -108,6 +108,19 @@ export default async function Page({ params }: Props) {
 
             <h1 className="mt-8 text-[22px] leading-tight font-medium tracking-[-0.02em] text-balance">{hub.h1}</h1>
             <p className="mt-4 max-w-[62ch] text-[15px] leading-[1.75] text-fg-2 text-pretty">{hub.intro}</p>
+            {hub.guides && (
+              <p className="mt-3 max-w-[62ch] text-[15px] text-fg-2">
+                Guides:{" "}
+                {hub.guides.map((g, i) => (
+                  <span key={g.href}>
+                    {i > 0 && " · "}
+                    <Link href={g.href} className="link font-medium text-fg">
+                      {g.title}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            )}
             <p className="mt-3 text-[13px] text-fg-3">
               {items.length} hand-picked {items.length === 1 ? "entry" : "entries"} · updated {new Date().toLocaleString("en-US", { month: "long", year: "numeric" })}
             </p>
