@@ -50,7 +50,8 @@ export async function generateMetadata({
   ];
 
   return {
-    title,
+    // The brand is already shown above the title in results; the layout suffix only pushes it past ~60 characters.
+    title: { absolute: title },
     description: metaDesc,
     keywords: keywords.join(", "),
     authors: [{ name: author?.name ?? AUTHOR.name, url: `${baseUrl}${AUTHOR.url}` }],

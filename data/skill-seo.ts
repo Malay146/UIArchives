@@ -6,7 +6,7 @@ const SKILL_SEO: Record<string, { title?: string; description?: string }> = {
   "jakubkrehel-skills": {
     title: "Jakub Krehel Skills: 14 Interface Skills for Claude Code",
     description:
-      "Jakub Krehel's 14 agent skills for building and reviewing interfaces — UI polish, typography, colour, accessibility and layout. Install command and what each skill does.",
+      "Jakub Krehel's 14 agent skills for building and reviewing interfaces: UI polish, typography, colour, accessibility and layout. Install command included.",
   },
   "emil-design-eng": {
     title: "Emil Kowalski Design Engineering Skill for Claude Code",

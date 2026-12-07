@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = hit.item;
   const seo = SKILL_SEO[slug];
   return {
-    title: seo?.title ?? (s.name.length > 30 ? `${s.name} — agent skills` : `${s.name} — agent skills for Claude Code`),
+    title: { absolute: seo?.title ?? (s.name.length > 30 ? `${s.name} — agent skills` : `${s.name} — agent skills for Claude Code`) },
     description: seo?.description ?? clip(`${s.description} Install command, included skills and what each one does.`),
     alternates: { canonical: itemPath.skills(slug) },
     openGraph: { url: itemPath.skills(slug), title: `${s.name} — agent skills`, description: clip(s.description, 200) },
