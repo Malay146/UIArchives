@@ -114,7 +114,10 @@ export function resourceTitle(r: UiCardData, slug: string, altCount: number) {
     const noYear = t.replace(` (${YEAR})`, "");
     return noYear.length <= 60 ? noYear : `${r.title} & ${altCount} Alternatives`;
   }
-  return `What Is ${r.title}? ${primaryCategory(r)} Explained`;
+  // Few alternatives: promise what the page does hold (what it is, the price when known).
+  const named = altCount >= 1 ? `${r.title}: What It Is${price ? ", Price" : ""} & Alternatives` : `${r.title}: What It Is${price ? " & Price" : ""}`;
+  if (named.length <= 60) return named;
+  return price ? `${r.title}: What It Is & Price`.slice(0, 60) : `${r.title}: What It Is`.slice(0, 60);
 }
 
 export function resourceDescription(r: UiCardData, slug: string, alts: string[]) {
@@ -122,8 +125,13 @@ export function resourceDescription(r: UiCardData, slug: string, alts: string[])
   if (c?.description) return c.description;
   const lead = firstSentence(r.description);
   // A long first sentence can't share the snippet; the title already promises alternatives.
-  if (isSocial(r) || alts.length < 2 || lead.length > 110) return clip(r.description);
-  return clip(`${lead} Compare it with ${list(alts.slice(0, 3))}.`, 160);
+  if (isSocial(r)) return clip(r.description);
+  if (alts.length < 2 || lead.length > 110) {
+    // A scraped one-liner has no hook; end it with what the page adds.
+    const price = priceLabel(r, slug);
+    return clip(`${clip(lead, 90)} ${price ? "Price, licence" : "Licence"} and alternatives compared.`);
+  }
+  return clip(`${lead} Compare it with ${list(alts.slice(0, 3))}.`);
 }
 
 export type Faq = { q: string; a: string };
