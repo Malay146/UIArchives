@@ -1,12 +1,14 @@
 ---
-title: "Build a Future-Proof Color System with OKLCH, color-mix() and contrast-color()"
-description: "How to build a UI color palette in OKLCH: why HSL fails, picking lightness steps, deriving hover and dark-mode colors with relative color syntax, automatic text color with contrast-color(), and P3 colors with safe fallbacks."
+title: "OKLCH Color System Guide: color-mix() & contrast-color()"
+description: "Build a UI color palette in OKLCH: why HSL fails, lightness steps, hover and dark-mode colors, automatic text color, and P3 with safe fallbacks."
 excerpt: "HSL lies about lightness. OKLCH doesn't. A step-by-step way to build palettes, states and dark mode with modern CSS color, now that contrast-color() is Baseline."
 date: "2026-11-17"
 category: "Design"
 tags: ["Color", "OKLCH", "CSS", "Design Systems", "Dark Mode", "Accessibility"]
 coverImage: "/blogs/oklch-color-system-guide.png"
 ---
+
+**What is OKLCH?** OKLCH is a CSS color notation with three parts: perceived lightness (L), chroma (C, how colorful) and hue (H). Unlike HSL, equal lightness values look equally light across hues, so palettes, contrast checks and dark-mode variants become predictable. You write it as `oklch(L C H)`.
 
 **Short answer:** define your palette in **OKLCH** (`oklch(L C H)`), where L is perceived lightness, C is chroma (colourfulness) and H is hue. Keep lightness steps consistent across hues, derive hover, pressed and subtle variants with **relative color syntax** (`oklch(from var(--brand) calc(l - 0.08) c h)`), mix tints with **`color-mix()`**, and let **`contrast-color()`** pick black or white text. All of this works in every current browser in 2026, and OKLCH can reach the wider P3 colors that modern screens show.
 
