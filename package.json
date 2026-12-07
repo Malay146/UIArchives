@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "vite dev --port 3001",
-    "build": "vite build",
+    "check:seo": "node scripts/check-seo.mjs",
+    "build": "npm run check:seo && vite build",
     "preview": "vite preview",
     "deploy": "vinext-cloudflare deploy",
     "types": "cf workers types",
