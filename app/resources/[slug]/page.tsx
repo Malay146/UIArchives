@@ -51,16 +51,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const path = itemPath.resources(slug);
   const snap = SNAPS[logoKey(r)];
   const alts = alternativesFor(hit, all).map((x) => x.item.title);
+  const description = resourceDescription(r, slug, alts);
   return {
     // Google shows the site name above the title already; the suffix only costs title space.
     title: { absolute: resourceTitle(r, slug, alts.length) },
-    description: resourceDescription(r, slug, alts),
+    description,
     alternates: { canonical: path },
     openGraph: {
       type: "article",
       url: path,
       title: resourceTitle(r, slug, alts.length),
-      description: clip(r.description, 200),
+      description,
       ...(snap ? { images: [{ url: snap.src, width: snap.width, height: snap.height, alt: `${r.title} website` }] } : {}),
     },
   };
@@ -111,10 +112,26 @@ export default async function Page({ params }: Props) {
   const stack = tagsOf(r).filter((t) =>
     /^(react( native)?|next\.js|vue|svelte|solid(js)?|angular|tailwind css|shadcn\/ui|radix ui|motion|framer motion|gsap|css|javascript|typescript|figma|framer|webflow|webgl|three\.js|flutter|swiftui|ios|android)$/i.test(t),
   );
+  // With a checked verdict, the price sits in the answer box instead of repeating in the facts.
+  const verdict = !social && seo?.pricing && seo.priceShort ? seo.priceShort : undefined;
+  const answer = verdict ? (
+    <>
+      <span className="font-medium">{verdict}.</span>{" "}
+      {altPage ? (
+        <a href={altPage} className="link font-medium">
+          See the best {r.title} alternatives
+        </a>
+      ) : altList.length >= 2 ? (
+        <a href="#alternatives" className="link font-medium">
+          See {r.title} alternatives
+        </a>
+      ) : null}
+    </>
+  ) : undefined;
   const glance = social
     ? []
     : [
-        ...(price ? [{ label: "Price", value: seo?.pricing ? <a href="#faq" className="hover:text-fg">{seo.priceShort ?? price}</a> : price }] : []),
+        ...(price && !verdict ? [{ label: "Price", value: seo?.pricing ? <a href="#faq" className="hover:text-fg">{seo.priceShort ?? price}</a> : price }] : []),
         ...(seo?.bestFor ? [{ label: "Best for", value: seo.bestFor }] : []),
         ...(stack.length ? [{ label: "Works with", value: stack.slice(0, 5).join(", ") }] : []),
         ...(altList.length >= 2
@@ -160,6 +177,21 @@ export default async function Page({ params }: Props) {
       ...(hub ? [{ name: hub.name, path: hub.href }] : []),
       { name: r.title, path },
     ]),
+    // Offers only where the checked pricing line says it's free, and for software (not galleries or font sites).
+    ...(!social && /^yes\b/i.test(seo?.pricing ?? "") && price && /^free(, open source)?$/i.test(price) && ["Components", "Frameworks", "Animation", "Dev Tools"].includes(primary)
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: r.title,
+            url: href,
+            description: r.description,
+            applicationCategory: "DeveloperApplication",
+            operatingSystem: "Web",
+            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          },
+        ]
+      : []),
     ...(faqs.length
       ? [
           {
@@ -185,6 +217,7 @@ export default async function Page({ params }: Props) {
         subtitle={`${primary} · ${linkLabel(r)}`}
         visual={<Logo resource={r} className="size-10" />}
         lead={seo?.whatIs ?? r.description}
+        answer={answer}
         glance={glance}
         actions={externalButton(outboundHref(r), social ? `Follow on X` : `Visit ${linkLabel(r)}`)}
         media={
@@ -234,6 +267,16 @@ export default async function Page({ params }: Props) {
               {seo.guide.title}
             </a>
           </p>
+        )}
+        {seo?.learn && seo.learn.length > 0 && (
+          <section id="learn" className="mt-10 scroll-mt-20">
+            <h2 className="mb-3 text-fg-3">Learn {seo.name ?? r.title} free</h2>
+            <ol className="max-w-[62ch] list-decimal space-y-2 pl-5 text-[15px] leading-[1.75] text-fg-2">
+              {seo.learn.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ol>
+          </section>
         )}
         {faqs.length > 0 && (
           <section id="faq" className="mt-10 scroll-mt-20">

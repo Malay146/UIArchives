@@ -28,18 +28,25 @@ export type ResourceSeo = {
   alternatives?: string[];
   /** A Journal post that covers this resource in depth. */
   guide?: { title: string; href: string };
+  /** A short free learning path, shown as numbered steps above the questions. */
+  learn?: string[];
   /** When the facts above were last checked (YYYY-MM-DD). */
   checked?: string;
 };
 
 const CURATED: Record<string, ResourceSeo> = {
   "chakra-ui": {
-    title: "What Is Chakra UI? Free React Library & Alternatives",
+    title: "Learn Chakra UI Free: What It Is & Where to Start (2026)",
     description:
-      "Chakra UI is a free, MIT-licensed React component library built for accessibility. What it is, how to learn it free, and how it compares with MUI and shadcn/ui.",
+      "Chakra UI is a free, MIT-licensed React component library. A free learning path from the official docs, plus how it compares with MUI and shadcn/ui.",
     whatIs:
       "Chakra UI is a free, open-source component library for React. It gives you accessible, themeable building blocks — layout primitives, buttons, forms, modals and more — that you style with props instead of writing CSS by hand. It's a popular choice for dashboards and SaaS apps that need to look consistent without a dedicated design system team.",
     priceShort: "Free, MIT licence · optional paid Pro",
+    learn: [
+      "Read the official docs at chakra-ui.com: the installation guide gets Chakra running in a React or Next.js app.",
+      "Build one small screen, such as a sign-up form or settings page, with the layout primitives (Box, Stack, Flex) and form components.",
+      "Learn theming to swap in your own colours, fonts and spacing, then compare it with MUI and shadcn/ui.",
+    ],
     pricing:
       "Yes. Chakra UI is free and open source under the MIT licence, so you can use it in personal and commercial projects. The team also sells Chakra UI Pro, an optional paid set of ready-made components and page templates.",
     bestFor:
@@ -58,9 +65,9 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-11-28",
   },
   "the-noun-project": {
-    title: "Noun Project: Is It Free? Licence, NounPro & Alternatives",
+    title: "Is Noun Project Free? Yes, With Credit (+ No-Credit Sets)",
     description:
-      "Free only if you credit the creator (CC BY); NounPro removes attribution. How the licence works, plus open-source icon sets you can use with no credit.",
+      "Noun Project icons are free only with credit (CC BY); NounPro removes attribution. How the licence works, plus icon sets that need no credit.",
     whatIs:
       "The Noun Project is one of the largest icon libraries on the web, with millions of icons and photos made by a global community of designers. Icons come as SVG and PNG, and the collection covers almost any concept — which makes it a go-to when a UI icon set doesn't have the symbol you need.",
     priceShort: "Free if you credit the creator · NounPro removes attribution",
@@ -83,9 +90,9 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-12-01",
   },
   "skiper-ui": {
-    title: "Skiper UI: Free vs Premium ($129 One-Time) & Alternatives",
+    title: "Skiper UI Free or Paid? $129 One-Time + Alternatives",
     description:
-      "Skiper UI mixes free animated shadcn/ui components with 106+ premium ones ($129 one-time, lifetime updates). What you get free, and 8 alternatives compared.",
+      "Skiper UI mixes free animated shadcn/ui components with 106+ premium ones ($129 one-time, lifetime updates). What's free, and alternatives compared.",
     whatIs:
       "Skiper UI is a collection of uncommon, animation-heavy React components built on top of shadcn/ui for Next.js projects. You install each component with the shadcn CLI, so the code lands in your project and you can edit it like your own.",
     priceShort: "Some free · 106+ premium for $129 one-time",
@@ -96,22 +103,22 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-12-01",
   },
   "aceternity-ui": {
-    title: "Aceternity UI: 200+ Free Components, Pro & Alternatives",
+    title: "Aceternity UI Free? 200+ Components, Pro $199 One-Time",
     description:
-      "Aceternity UI's 200+ animated Tailwind + Motion components are free; Pro is a one-time $199 for blocks and templates. Who it suits, plus 8 alternatives.",
+      "Aceternity UI's 200+ animated Tailwind + Motion components are free; a one-time $199 buys lifetime access to premium blocks. Who it suits.",
     whatIs:
       "Aceternity UI is a library of copy-paste React components built with Tailwind CSS and Motion (Framer Motion), known for eye-catching effects like spotlights, 3D cards, beams and parallax hero sections. It's widely used for landing pages and product launches.",
-    priceShort: "200+ free · Pro $199 one-time",
+    priceShort: "200+ free · Lifetime access $199 one-time",
     pricing:
-      "Yes for the core library: its 200+ components are free to copy and paste. Aceternity UI Pro is an optional one-time $199 purchase (lifetime access) that adds 100+ premium blocks and 30+ templates.",
+      "Yes for the core library: its 200+ components are free to copy and paste. Aceternity UI's paid plans are optional one-time purchases: Lifetime Access is $199 (a 1-year licence is $169) and adds 200+ premium blocks, 15+ templates and 5 full landing pages.",
     bestFor: "Developers building landing pages, portfolios and launch sites who want bold animated effects without writing them from scratch.",
     guide: { title: "Aceternity UI vs Magic UI vs Skiper UI", href: "/blog/aceternity-ui-vs-magic-ui" },
-    checked: "2026-12-01",
+    checked: "2026-12-07",
   },
   flaticon: {
-    title: "Flaticon: Is It Free? Attribution Rules & Alternatives",
+    title: "Is Flaticon Free? Attribution Rules + No-Credit Alternatives",
     description:
-      "Flaticon is free only if you credit the author and Flaticon; Premium removes that. What proper attribution looks like, plus free icon sets that need no credit.",
+      "Flaticon is free only if you credit the author and Flaticon; Premium removes that. What attribution looks like, plus free icon sets with no credit.",
     whatIs:
       "Flaticon is a large icon and sticker marketplace from Freepik, with icons in PNG, SVG, EPS, PSD and icon-font formats. It's known for illustrated and colourful icon packs, which suit marketing sites and presentations more than minimal UI.",
     priceShort: "Free if you credit the author · Premium removes attribution",
@@ -129,9 +136,10 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-12-01",
   },
   "motion-primitives": {
-    title: "Motion Primitives: Free Animation Kit, Pro & Alternatives",
+    priceShort: "Free, open source · separate paid Pro",
+    title: "Motion Primitives: Free Animation Kit & What Pro Adds",
     description:
-      "Motion-Primitives is a free, open-source kit of animated React components (Motion + Tailwind CSS) with an optional Pro. What's in it and alternatives.",
+      "Motion-Primitives is a free, open-source kit of animated React components (Motion + Tailwind CSS) with an optional Pro. What's in it, and alternatives.",
     whatIs:
       "Motion-Primitives is an open-source UI kit of animated components and effects for React, Next.js and Tailwind CSS, built on the Motion library. You copy each component into your project, so text effects, carousels, dialogs and transitions are ready to customise.",
     pricing:
@@ -155,9 +163,9 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-11-28",
   },
   "magic-ui": {
-    title: "Magic UI: 150+ Free Animated Components, Pro & Alternatives",
+    title: "Magic UI Free? 150+ Components, What Pro Adds & Alternatives",
     description:
-      "Magic UI's 150+ animated React components are free and open source; Pro adds landing-page templates. Who it suits, and 8 alternatives compared by price.",
+      "Magic UI's 150+ animated React components are free and open source; Pro adds landing-page templates. Who it suits, and alternatives compared by price.",
     whatIs:
       "Magic UI is a collection of 150+ animated components and effects built with React, TypeScript, Tailwind CSS and Motion. It works alongside shadcn/ui, and is mostly used for marketing pages — marquees, animated beams, number tickers and text effects.",
     priceShort: "150+ free, open source · paid Pro templates",
@@ -171,7 +179,7 @@ const CURATED: Record<string, ResourceSeo> = {
     name: "shadcn/ui",
     title: "shadcn/ui: What It Is, How It Works & Alternatives",
     description:
-      "shadcn/ui isn't a package — it copies accessible React + Tailwind components into your code. How it works, why it's free, and the best shadcn/ui alternatives.",
+      "shadcn/ui isn't a package: it copies accessible React + Tailwind components into your code. How it works, why it's free, and the best alternatives.",
     whatIs:
       "shadcn/ui is a set of accessible React components styled with Tailwind CSS that you copy into your project with a CLI, instead of installing them as a dependency. You own the code, so you can change anything. It has become the default starting point for many React and Next.js apps.",
     pricing: "Yes. shadcn/ui is free and open source under the MIT licence.",
@@ -186,18 +194,20 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-11-28",
   },
   uiverse: {
-    title: "Uiverse: Free Open-Source UI Elements & Alternatives",
+    priceShort: "Free, including commercial projects",
+    title: "Uiverse Free? Copy-Paste CSS & Tailwind UI Elements",
     description:
-      "Uiverse is a free, community-made library of CSS and Tailwind UI elements you can copy into any project. How it works and the best Uiverse alternatives.",
+      "Uiverse is a free, community-made library of CSS and Tailwind UI elements you can copy into any project. How it works and the best alternatives.",
     whatIs:
       "Uiverse is a large, community-made library of open-source UI elements — buttons, loaders, toggles, cards and inputs — written in plain CSS or Tailwind CSS. You copy the HTML and CSS straight into your project, so it works with any framework.",
     pricing: "Yes. Every element on Uiverse is free to copy and use, including in commercial projects.",
     checked: "2026-11-28",
   },
   "free-faces": {
-    title: "Free Faces Gallery: Curated Free Fonts & Alternatives",
+    priceShort: "Gallery is free · check each font's licence",
+    title: "Free Faces Gallery: Are the Fonts Free for Commercial Use?",
     description:
-      "Free Faces is a curated gallery of free typefaces for designers. How its licences work, what to check before commercial use, and similar free font sites.",
+      "Free Faces is a curated gallery of free typefaces. How each font's licence works, what to check before commercial use, and similar free font sites.",
     whatIs:
       "Free Faces is a curated gallery of typefaces that are available under free licences somewhere on the web. It shows each font in use with a link to its source, which makes it a quick way to discover distinctive free fonts beyond the usual Google Fonts picks.",
     pricing:
@@ -205,7 +215,7 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-11-28",
   },
   "uncut-wtf": {
-    title: "UNCUT.wtf: Free Contemporary Typefaces & Alternatives",
+    title: "UNCUT.wtf Fonts: Free Typefaces, Licences & Alternatives",
     description:
       "UNCUT.wtf is a free catalogue of contemporary typefaces. What it offers, how font licences work there, and similar free font galleries.",
     whatIs:
@@ -252,7 +262,8 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-11-28",
   },
   "framer-motion": {
-    title: "Framer Motion (Now Motion): Free React Animation Library",
+    priceShort: "Free, MIT licence · Motion+ is optional and paid",
+    title: "Framer Motion Is Now Motion: Free? Alternatives (2026)",
     description:
       "Framer Motion is now called Motion. What the library does, whether it's free, and the best React animation alternatives like GSAP and React Spring.",
     whatIs:
@@ -262,7 +273,7 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-11-28",
   },
   mui: {
-    title: "MUI (Material UI): Free vs MUI X & Best Alternatives",
+    title: "MUI (Material UI): What's Free, MUI X Cost & Alternatives",
     description:
       "MUI is the React component library based on Material Design. What's free in MUI Core, what MUI X adds, and the best MUI alternatives.",
     whatIs:
@@ -280,16 +291,18 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-11-28",
   },
   "rare-ui": {
-    title: "Rare UI: Free Animated shadcn/ui Components & Alternatives",
+    priceShort: "Free, open source",
+    title: "Rare UI: Free Animated shadcn/ui Components + Alternatives",
     description:
-      "Rare UI is a free, open-source set of uncommon animated React components you install with the shadcn CLI or over MCP. What's inside and the best alternatives.",
+      "Rare UI is a free, open-source set of uncommon animated React components you install with the shadcn CLI or over MCP. What's inside and alternatives.",
     pricing: "Yes. Rare UI is free and open source.",
     bestFor: "React and shadcn/ui developers who want animated components that don't look like every other landing page.",
     guide: { title: "Aceternity UI vs Magic UI vs Skiper UI", href: "/blog/aceternity-ui-vs-magic-ui" },
     checked: "2026-11-28",
   },
   "animate-ui": {
-    title: "Animate UI: Open-Source Animated React Components",
+    priceShort: "Free, open source",
+    title: "Animate UI: Free Animated React Components + Alternatives",
     description:
       "Animate UI is an open-source set of animated React components built with Tailwind CSS and Motion, installed via the shadcn CLI. Features and alternatives.",
     whatIs:
@@ -299,7 +312,8 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-11-28",
   },
   grainrad: {
-    title: "Grainrad: Free ASCII, Dithering & Retro Effects (WebGPU)",
+    priceShort: "Free in your browser",
+    title: "Grainrad: Free ASCII & Dithering Effects in Your Browser",
     description:
       "Grainrad creates ASCII, dithering and retro effects in real time, free in your browser and powered by WebGPU. What it does and similar tools.",
     pricing: "Yes. Grainrad is free to use in the browser.",
@@ -308,14 +322,14 @@ const CURATED: Record<string, ResourceSeo> = {
   "react-icons": {
     title: "React Icons: Popular Icon Packs as React Components",
     description:
-      "React Icons bundles Font Awesome, Material Design, Heroicons and other popular icon packs as React components with one import. How it works and alternatives.",
+      "React Icons bundles Font Awesome, Material Design, Heroicons and other icon packs as React components in one import. How it works and alternatives.",
     whatIs:
       "React Icons is an npm package that bundles many popular open-source icon packs — Font Awesome, Material Design, Heroicons, Feather and more — as React components. You import only the icons you use, so you can mix sets without installing each library separately.",
     pricing: "Yes. React Icons is free and open source (MIT); each bundled icon set keeps its own licence.",
     checked: "2026-11-28",
   },
   "tympanus-codrops": {
-    title: "Codrops (Tympanus): Creative Web Tutorials & Demos",
+    title: "Codrops (Tympanus): Free Creative Web Tutorials & Demos",
     description:
       "Codrops, at tympanus.net, publishes free creative-coding tutorials, WebGL and animation demos and UI experiments. What you'll find and similar sites.",
     pricing: "Yes. Codrops tutorials and demos are free to read and explore.",
@@ -323,7 +337,7 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-11-28",
   },
   gsap: {
-    title: "GSAP: Is It Free? JavaScript Animation Library & Alternatives",
+    title: "GSAP: Is It Free? Animation Library & Alternatives",
     description:
       "GSAP is a high-performance JavaScript animation library, now free including all plugins. What it does, how it compares with Motion, and alternatives.",
     whatIs:
@@ -424,6 +438,74 @@ const CURATED: Record<string, ResourceSeo> = {
   "21st-dev": {
     pricing: "Free to browse and copy components; 21st also offers paid plans.",
     checked: "2026-12-01",
+  },
+  "taste-skill": {
+    title: "Taste Skill: Free Agent Skill for Better AI-Made UI",
+    description:
+      "Taste Skill is a free, open-source set of agent skills that gives coding agents art direction and a browser check, not generic AI pages.",
+    whatIs:
+      "Taste Skill is a set of agent skills for coding agents such as Claude Code. It makes the agent set an art direction first, work from reference images, and then check the result in a real browser instead of trusting its own code, so the pages it builds look designed rather than generic.",
+    priceShort: "Free, open source (MIT)",
+    pricing: "Yes. Taste Skill is free and open source under the MIT licence. Its scripts need Node 22+ and an installed Chrome, Edge or Chromium, and no API keys.",
+    bestFor: "Developers using AI coding agents for landing pages and launch sites, where a real visual identity matters more than components.",
+    faqs: [
+      {
+        q: "How do I install Taste Skill?",
+        a: "Run npx skills add https://github.com/Leonxlnx/taste-skill --skill \"design-taste-frontend\". In Claude Code you can also run /plugin install taste-skill@taste-skill.",
+      },
+    ],
+    guide: { title: "The best agent skills for UI design, ranked", href: "/blog/best-agent-skills-for-ui-design" },
+    checked: "2026-12-07",
+  },
+  "google-fonts": {
+    title: "Google Fonts: Free Open-Source Fonts & Alternatives",
+    description:
+      "Google Fonts hosts thousands of open-source typefaces for web and mobile apps. What it offers, how to use it, and similar free font libraries.",
+    checked: "2026-12-07",
+  },
+  "60fps": {
+    title: "60fps: Smooth UI Animation Examples & Alternatives",
+    description:
+      "60fps is a curated gallery of smooth, high-performance UI animations and interactions. What you'll find and similar motion-design inspiration sites.",
+    checked: "2026-12-07",
+  },
+  lucide: {
+    title: "Lucide Icons: Open-Source SVG Icon Library & Alternatives",
+    description:
+      "Lucide is an open-source icon library, a community fork of Feather Icons, with consistent SVG icons for web apps. How it works and alternatives.",
+    checked: "2026-12-07",
+  },
+  awwwards: {
+    title: "Awwwards: Best Website Designs & Inspiration Alternatives",
+    description:
+      "Awwwards recognises the world's best web designers and agencies with daily, monthly and yearly awards. What it is and similar design inspiration sites.",
+    checked: "2026-12-07",
+  },
+  lottiefiles: {
+    title: "LottieFiles: Free & Premium Lottie Animations + Alternatives",
+    description:
+      "LottieFiles offers a large library of free and premium Lottie animations, plus tools to edit, test and add them to web and mobile apps. Alternatives.",
+    checked: "2026-12-07",
+  },
+  "3dicons": {
+    title: "3dicons: Free CC0 3D Icons for Commercial Use",
+    description:
+      "3dicons is a free, open-source collection of 3D icons and renders for personal and commercial use under the CC0 licence. What's inside and alternatives.",
+    pricing: "Yes. 3dicons is free and open source, released under the CC0 licence for personal and commercial use.",
+    priceShort: "Free, CC0 licence",
+    checked: "2026-12-07",
+  },
+  "central-icons": {
+    title: "Central Icons: Consistent SVG Icon System & Alternatives",
+    description:
+      "Central Icons is a universal icon system built for clarity and consistency across web interfaces and product UI. What it offers and alternatives.",
+    checked: "2026-12-07",
+  },
+  supahero: {
+    title: "Supahero: Website Hero Section Examples & Alternatives",
+    description:
+      "Supahero is a curated library of website hero section designs across styles and niches. How to use it for inspiration, and similar galleries.",
+    checked: "2026-12-07",
   },
   mozayk: {
     title: "mozayk: Free Mosaic & Grid Pattern Generator",

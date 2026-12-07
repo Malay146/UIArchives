@@ -19,6 +19,7 @@ export function ItemPage({
   title,
   subtitle,
   lead,
+  answer,
   glance,
   visual,
   actions,
@@ -34,6 +35,8 @@ export function ItemPage({
   subtitle?: React.ReactNode;
   /** One or two sentences: what this is and who it's for. */
   lead?: React.ReactNode;
+  /** The verdict in a line or two (price/licence, where to compare), right under the lead. */
+  answer?: React.ReactNode;
   /** Key facts right under the lead, answer-first (price, best for, …). */
   glance?: DetailRow[];
   /** Small mark beside the title (logo, avatar, icon). */
@@ -93,6 +96,10 @@ export function ItemPage({
             </header>
 
             {lead && <p className="mt-6 max-w-[62ch] text-[15px] leading-[1.75] text-fg-2 text-pretty">{lead}</p>}
+
+            {answer && (
+              <p className="mt-4 max-w-[62ch] rounded-lg bg-hover px-4 py-3 text-[15px] leading-[1.6] text-fg text-pretty">{answer}</p>
+            )}
 
             {glance && glance.length > 0 && (
               <dl className="mt-6 grid max-w-[62ch] gap-x-6 gap-y-2 text-[15px] sm:grid-cols-[max-content_1fr]">
