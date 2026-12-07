@@ -10,6 +10,8 @@ coverImage: "/blogs/customizable-select-base-select-guide.png"
 
 **Short answer:** add `appearance: base-select` to both `select` and `::picker(select)`. The browser then lets you style the button, the dropdown, every option, the checkmark and the arrow, and even put images and rich HTML inside options, while keeping native keyboard support, screen reader semantics and form submission. It works in Chrome and Edge 135+ and in Safari 27. Firefox ignores it and shows a normal select, so it's safe to ship today.
 
+**Browser support:** Chrome and Edge 135+, Safari 27. Firefox falls back to a normal select.
+
 ## Why this is a bigger deal than it looks
 
 The `select` element has been the most-rebuilt component on the web. Because it couldn't be styled, design systems shipped their own: a `div` button, a `ul` listbox, and hundreds of lines of JavaScript for keyboard handling, typeahead, scroll-into-view and ARIA. Most got at least one of those wrong.

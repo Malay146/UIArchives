@@ -12,14 +12,6 @@ coverImage: "/blogs/css-features-that-replace-javascript-2026.png"
 
 This is a field guide to the 12 that matter most for interface work: what each one replaces, where it works today, and how to ship it without breaking older browsers.
 
-## Why 2026 is the tipping point
-
-Every year, the browser vendors agree on a list of features to make consistent across engines. It's called **Interop**. The [Interop 2026 focus areas](https://web.dev/blog/interop-2026) read like a list of UI library features: anchor positioning, dialogs and popovers, scroll-driven animations, view transitions, `contrast-color()`, `attr()`, container style queries and scroll snap.
-
-That matters because "works in Chrome" used to be the end of the story for new CSS. Now the vendors are actively closing the gaps. When Firefox 159 turned on scroll-driven animations by default in October 2026, the feature became [Baseline newly available](https://web.dev/blog/web-platform-10-2026) overnight.
-
-The practical result: code you write against these features today gets *more* reliable every release, while library code you write today is something you'll maintain forever.
-
 ## The 12 features at a glance
 
 | Feature | Replaces | Status (Nov 2026) |
@@ -38,6 +30,14 @@ The practical result: code you write against these features today gets *more* re
 | `display: grid-lanes` | Masonry libraries | Safari only, Chromium behind a flag |
 
 The rest of this post walks through each one.
+
+## Why 2026 is the tipping point
+
+Every year, the browser vendors agree on a list of features to make consistent across engines. It's called **Interop**. The [Interop 2026 focus areas](https://web.dev/blog/interop-2026) read like a list of UI library features: anchor positioning, dialogs and popovers, scroll-driven animations, view transitions, `contrast-color()`, `attr()`, container style queries and scroll snap.
+
+That matters because "works in Chrome" used to be the end of the story for new CSS. Now the vendors are actively closing the gaps. When Firefox 159 turned on scroll-driven animations by default in October 2026, the feature became [Baseline newly available](https://web.dev/blog/web-platform-10-2026) overnight.
+
+The practical result: code you write against these features today gets *more* reliable every release, while library code you write today is something you'll maintain forever.
 
 ## 1. Popover API: menus without click-outside code
 
