@@ -9,6 +9,14 @@ import { SheetRow, SheetSection, SheetTags } from "@/components/ui/sheet";
 import { GithubGlyph32 } from "@/components/icons";
 import type { Facet } from "@/lib/use-collection";
 import type { Skill } from "@/data/collections/skills";
+import { MoreLikeThis } from "@/components/collection/more-like-this";
+import { similar, shared } from "@/lib/similar";
+
+/** Shared topics, then the agents they work with. */
+const likeness = (a: Skill, b: Skill) => {
+  const topics = shared(a.topics, b.topics);
+  return topics ? topics * 2 + shared(a.agents, b.agents) : 0;
+};
 
 const facets: Facet<Skill>[] = [
   { key: "topic", label: "Topic", get: (s) => s.topics, exclusive: true },
@@ -56,7 +64,7 @@ export function Skills({ items }: { items: Skill[] }) {
         ),
       }}
       empty={{ title: "No skills yet.", body: "Agent skills for design and frontend work will appear here." }}
-      detail={(s) => (
+      detail={(s, { all, open }) => (
         <article className="px-4 pt-8 pb-16 sm:px-8">
           <h2 id="sheet-title" className="text-[17px] font-medium tracking-[-0.01em]">{s.name}</h2>
           <p className="mt-1 text-fg-2">
@@ -100,6 +108,21 @@ export function Skills({ items }: { items: Skill[] }) {
               {s.license && <SheetRow label="License">{s.license}</SheetRow>}
             </dl>
           </SheetSection>
+
+          <MoreLikeThis
+            items={similar(s, all, likeness, 4)}
+            getKey={(x) => x.id}
+            open={open}
+            columns="grid-cols-1 sm:grid-cols-2"
+            render={(x) => (
+              <span className="block rounded-md px-3 py-3 shadow-[0_0_0_1px_var(--line)] transition-colors group-hover:bg-hover">
+                <span className="block truncate font-medium">{x.name}</span>
+                <span className="block truncate text-[12px] text-fg-3">
+                  {x.author.name} · {x.skills.length} {x.skills.length === 1 ? "skill" : "skills"}
+                </span>
+              </span>
+            )}
+          />
         </article>
       )}
     />

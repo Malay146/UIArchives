@@ -9,6 +9,15 @@ import { SheetRow, SheetSection, SheetTags } from "@/components/ui/sheet";
 import { XTwitterGlyph32 } from "@/components/icons";
 import type { Facet } from "@/lib/use-collection";
 import { DESIGN_TYPES, type DesignClip } from "@/data/collections/designs";
+import { MoreLikeThis } from "@/components/collection/more-like-this";
+import { Tile } from "@/components/collection/tile";
+import { similar, shared } from "@/lib/similar";
+
+/** Same kind of work first (component, landing page…), then platform and stack. */
+const likeness = (a: DesignClip, b: DesignClip) => {
+  const kind = shared(a.kind, b.kind);
+  return kind ? kind * 3 + shared(a.platform, b.platform) + shared(a.stack, b.stack) : 0;
+};
 
 const facets: Facet<DesignClip>[] = [
   { key: "kind", label: "Category", get: (c) => c.kind, order: [...DESIGN_TYPES], exclusive: true },
@@ -219,7 +228,7 @@ export function Designs({ items }: { items: DesignClip[] }) {
         body: "Short design videos from designers on X — components, explorations, landing pages and more, filterable by type and platform.",
       }}
       stage={(c) => <StageVideo clip={c} />}
-      detail={(c) => (
+      detail={(c, { all, open }) => (
         <article className="px-4 pt-6 pb-16 sm:px-6">
           <a
             href={profileUrl(c.author.handle)}
@@ -273,6 +282,23 @@ export function Designs({ items }: { items: DesignClip[] }) {
               <SheetRow label="Added">{date(c.added)}</SheetRow>
             </dl>
           </SheetSection>
+
+          <MoreLikeThis
+            items={similar(c, all, likeness, 4)}
+            getKey={(x) => x.id}
+            open={open}
+            render={(x) => (
+              <Tile
+                title={x.title}
+                meta={`@${x.author.handle}`}
+                aspect="aspect-video"
+                media={
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={x.poster} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+                }
+              />
+            )}
+          />
         </article>
       )}
     />

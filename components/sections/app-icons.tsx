@@ -9,6 +9,14 @@ import { SheetRow, SheetSection, SheetTags } from "@/components/ui/sheet";
 import { ArrowUpRightGlyph18 } from "@/components/icons";
 import type { Facet } from "@/lib/use-collection";
 import { ICON_STYLES, type AppIcon } from "@/data/collections/app-icons";
+import { MoreLikeThis } from "@/components/collection/more-like-this";
+import { similar, shared } from "@/lib/similar";
+
+/** Shared style matters most (glass, flat…), then colour, category and platform. */
+const likeness = (a: AppIcon, b: AppIcon) => {
+  const style = shared(a.style, b.style);
+  return style ? style * 3 + shared(a.color, b.color) + (a.category === b.category ? 1 : 0) + shared(a.platform, b.platform) : 0;
+};
 
 const facets: Facet<AppIcon>[] = [
   { key: "style", label: "Style", get: (i) => i.style, order: [...ICON_STYLES], exclusive: true },
@@ -53,7 +61,7 @@ export function AppIcons({ items }: { items: AppIcon[] }) {
         title: "App icons are on their way.",
         body: "iOS and macOS logomarks, filterable by style, colour and category — glass, flat, gradient and everything between.",
       }}
-      detail={(i) => (
+      detail={(i, { all, open }) => (
         <article className="px-4 pt-8 pb-16 sm:px-8">
           <div className="grid place-items-center rounded-lg bg-hover py-14">
             <Icon icon={i} className="size-40" />
@@ -87,6 +95,19 @@ export function AppIcons({ items }: { items: AppIcon[] }) {
               <SheetRow label="Platform">{i.platform.join(", ")}</SheetRow>
             </dl>
           </SheetSection>
+
+          <MoreLikeThis
+            items={similar(i, all, likeness, 8)}
+            getKey={(x) => x.id}
+            open={open}
+            columns="grid-cols-4"
+            render={(x) => (
+              <span className="flex flex-col items-center gap-2 text-center">
+                <Icon icon={x} className="w-full max-w-[72px] transition-transform duration-200 ease-out group-hover:-translate-y-0.5" />
+                <span className="w-full truncate text-[12px] text-fg-2">{shortAppName(x.name)}</span>
+              </span>
+            )}
+          />
         </article>
       )}
     />

@@ -8,7 +8,7 @@ import { Masonry, type MasonryColumns } from "./masonry";
 import { Sheet } from "@/components/ui/sheet";
 import { MagnifierGlyph18 } from "@/components/icons";
 import { useProgressive } from "@/lib/use-progressive";
-import { track, useSearchTracking } from "@/lib/analytics";
+import { track, trackPanelView, useSearchTracking } from "@/lib/analytics";
 
 const ALL = "All";
 
@@ -52,6 +52,8 @@ function Opener({
   );
 }
 
+type OpenVia = "list" | "drawer" | "related";
+
 type Props<T> = {
   items: T[];
   facets: Facet<T>[];
@@ -71,7 +73,11 @@ type Props<T> = {
     /** Row-first masonry: tiles keep their own height (see Masonry). */
     | { kind: "masonry"; columns: MasonryColumns; ratio: (item: T) => number; tile: (item: T) => React.ReactNode }
     | { kind: "list"; header: React.ReactNode; row: (item: T) => React.ReactNode };
-  detail: (item: T, helpers: { list: T[]; open: (item: T) => void }) => React.ReactNode;
+  /**
+   * `list` is what the panel walks with ↑/↓; `all` is the whole collection,
+   * for "More like this"; `open` shows another item in the panel.
+   */
+  detail: (item: T, helpers: { list: T[]; all: T[]; open: (item: T, via?: OpenVia) => void }) => React.ReactNode;
   /** The item's own page. Tiles become real links (crawlable, ⌘-click opens a tab); a plain click opens the panel. */
   href?: (item: T) => string;
   /** Media-first viewer: rendered centred on a dark stage, with `detail` in a right sidebar. */
@@ -99,14 +105,19 @@ export function CollectionView<T>({ items, facets, text, getKey, noun, layout, d
   };
 
   const openItem = useCallback(
-    (item: T) => {
-      track("resource_opened", { section: noun[1], key: getKey(item), via: open !== null ? "drawer" : "list" });
+    (item: T, how?: OpenVia) => {
+      const via = how ?? (open !== null ? "drawer" : "list");
+      track("resource_opened", { section: noun[1], key: getKey(item), via });
+      if (via === "related") track("related_clicked", { from: noun[1], to: getKey(item), kind: "similar" });
+      // Each open is a view of the item's own page (see trackPanelView).
+      const page = href?.(item);
+      if (page) trackPanelView(page, { section: page.split("/")[1], via });
       setFrozen((f) => (open !== null && f.includes(item) ? f : c.results.includes(item) ? c.results : items));
       setOpen(item);
       setUrlItem(item);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [c.results, items, open],
+    [c.results, items, open, href],
   );
 
   const close = useCallback(() => {
@@ -224,7 +235,7 @@ export function CollectionView<T>({ items, facets, text, getKey, noun, layout, d
             ratio={layout.ratio}
             getKey={getKey}
             render={(item) => (
-              <Opener href={href?.(item)} onOpen={() => openItem(item)} className="group block w-full text-left outline-none">
+              <Opener href={href?.(item)} onOpen={() => openItem(item, "list")} className="group block w-full text-left outline-none">
                 {layout.tile(item)}
               </Opener>
             )}
@@ -233,7 +244,7 @@ export function CollectionView<T>({ items, facets, text, getKey, noun, layout, d
           <ul className={`grid gap-x-4 gap-y-8 px-4 py-6 sm:px-6 ${layout.columns}`}>
             {shown.map((item) => (
               <li key={getKey(item)} className="group">
-                <Opener href={href?.(item)} onOpen={() => openItem(item)} className="group block w-full text-left outline-none">
+                <Opener href={href?.(item)} onOpen={() => openItem(item, "list")} className="group block w-full text-left outline-none">
                   {layout.tile(item)}
                 </Opener>
                 {layout.caption &&
@@ -241,7 +252,7 @@ export function CollectionView<T>({ items, facets, text, getKey, noun, layout, d
                     const cap = layout.caption(item);
                     return (
                       <div className="mt-2.5 flex items-baseline justify-between gap-3">
-                        <Opener href={href?.(item)} tabIndex={-1} onOpen={() => openItem(item)} className="truncate text-left font-medium">
+                        <Opener href={href?.(item)} tabIndex={-1} onOpen={() => openItem(item, "list")} className="truncate text-left font-medium">
                           {cap.title}
                         </Opener>
                         {cap.link && (
@@ -268,7 +279,7 @@ export function CollectionView<T>({ items, facets, text, getKey, noun, layout, d
                 <li key={getKey(item)} className="group relative border-b transition-colors hover:bg-hover">
                   <Opener
                     href={href?.(item)}
-                    onOpen={() => openItem(item)}
+                    onOpen={() => openItem(item, "list")}
                     className="absolute inset-0 outline-none focus-visible:outline focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-fg"
                   >
                     <span className="sr-only">Show details</span>
@@ -282,8 +293,8 @@ export function CollectionView<T>({ items, facets, text, getKey, noun, layout, d
         {sentinel}
       </section>
 
-      <Sheet item={open} list={frozen} onSelect={openItem} onClose={close} stage={stage}>
-        {(item) => detail(item, { list: frozen, open: openItem })}
+      <Sheet item={open} list={frozen} onSelect={(item) => openItem(item, "drawer")} onClose={close} stage={stage}>
+        {(item) => detail(item, { list: frozen, all: items, open: openItem })}
       </Sheet>
     </div>
   );

@@ -122,6 +122,11 @@ export async function reviewItem(id: string, status: Exclude<ItemStatus, "pendin
   return getItem(id);
 }
 
+/** Replace an item's data without touching its status or dates (e.g. adding a preview). */
+export async function updateItemData(id: string, data: ItemData) {
+  await env.DB.prepare("UPDATE items SET data = ? WHERE id = ?").bind(JSON.stringify(data), id).run();
+}
+
 /** Approved items for a section, newest first — merged into the public pages. */
 export async function approvedItems(section: SectionKey): Promise<Item[]> {
   try {

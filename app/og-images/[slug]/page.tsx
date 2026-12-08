@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ogImagesWithSlugs, findBySlug, itemPath } from "@/lib/server/items";
+import { ogImagesWithSlugs, findBySlug, itemPath, alsoInFor } from "@/lib/server/items";
+import { domainOf } from "@/lib/similar";
 import { ItemPage, tagList, externalButton } from "@/components/seo/item-page";
 import { JsonLd, abs, breadcrumbs, SITE_NAME } from "@/lib/seo";
 import { hostOf } from "@/types/resource";
@@ -28,6 +29,7 @@ export default async function Page({ params }: Props) {
   if (!hit) notFound();
   const o = hit.item;
   const path = itemPath["og-images"](slug);
+  const also = (await alsoInFor("og-images"))[domainOf(o.url)] ?? [];
   const related = all
     .filter((x) => x.item !== o)
     .sort((a, b) => Number(b.item.style.some((s) => o.style.includes(s))) - Number(a.item.style.some((s) => o.style.includes(s))))
@@ -73,6 +75,7 @@ export default async function Page({ params }: Props) {
           { label: "Style", value: tagList(o.style) },
           { label: "Theme", value: o.theme },
           { label: "Industry", value: o.industry },
+          ...(also.length ? [{ label: "Also on UIArchives", value: <>{also.map((a, i) => <span key={a.href}>{i > 0 && " · "}<a href={a.href} className="link hover:text-fg">{o.title} {a.label.toLowerCase()}</a></span>)}</> }] : []),
         ]}
         related={related}
         relatedTitle="More OG image examples"

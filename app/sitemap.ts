@@ -12,6 +12,8 @@ import { SITE_URL } from "@/lib/seo";
 import { CATEGORIES, categoriesOf } from "@/types/resource";
 import { alternativesPath, alternativesSlugs, categoryPath } from "@/lib/resource-seo";
 import ALTERNATIVES from "@/data/alternatives";
+import { COLLECTIONS, MIN_ITEMS, collectionPath } from "@/lib/collections";
+import { whatsNew } from "@/lib/server/whats-new";
 
 /**
  * Every indexable page: the sections, each archive item's own page, and the
@@ -31,8 +33,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     skillsWithSlugs(),
   ]);
 
+  const latest = (await whatsNew(1))[0]?.entries[0]?.added;
+
   return [
     { url: url("/") },
+    { url: url("/new"), ...(latest ? { lastModified: new Date(latest) } : {}) },
+    { url: url("/collections") },
+    ...COLLECTIONS.filter((c) => resources.filter((r) => c.match(r.item)).length >= MIN_ITEMS).map((c) => ({ url: url(collectionPath(c.slug)) })),
     { url: url("/designs") },
     { url: url("/og-images") },
     { url: url("/app-icons") },

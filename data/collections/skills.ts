@@ -15,6 +15,8 @@ export type Skill = {
   agents: string[];
   skills: { name: string; summary: string }[];
   license?: string;
+  /** Approved entries: the day it was added (YYYY-MM-DD). */
+  added?: string;
 };
 
 export const skills: Skill[] = [

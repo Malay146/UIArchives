@@ -9,6 +9,8 @@ import { formatDate } from "@/components/blog/format";
 import { AUTHOR } from "@/lib/author";
 import { BlogCover } from "@/components/blog/cover";
 import { toGenre } from "@/lib/journal-genres";
+import { mentionedIn } from "@/lib/server/whats-new";
+import { EntryList } from "@/components/collection/entry-list";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://uiarchives.com";
 
@@ -147,6 +149,8 @@ export default async function PostPage({ params }: PostPageProps) {
   const author = authorFm ?? { name: AUTHOR.name };
   const metaDesc = description || excerpt || "";
   const Body = getPostComponent(post.slug);
+
+  const mentioned = await mentionedIn(post.content);
 
   const allPosts = getAllPosts();
   let suggestions = allPosts.filter((p) => p.slug !== post.slug);
@@ -330,6 +334,15 @@ export default async function PostPage({ params }: PostPageProps) {
               <span key={tag}>#{tag}</span>
             ))}
           </div>
+        )}
+
+        {mentioned.length > 0 && (
+          <section className="mt-16" aria-labelledby="in-the-archive">
+            <h2 id="in-the-archive" className="mb-3 text-fg-3">
+              In the archive
+            </h2>
+            <EntryList entries={mentioned} />
+          </section>
         )}
       </article>
 

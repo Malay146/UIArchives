@@ -8,6 +8,8 @@ export interface UiCardData {
   logo?: string;
   headline?: string;
   metaDescription?: string;
+  /** Approved entries: the day it was added (YYYY-MM-DD). Hand-curated entries have none. */
+  added?: string;
   links?: {
     website?: string;
     github?: string;

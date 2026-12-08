@@ -10,6 +10,7 @@ import { resourcesWithSlugs, itemPath } from "@/lib/server/items";
 import { JsonLd, breadcrumbs, collectionPage, SITE_NAME } from "@/lib/seo";
 import { HUBS, YEAR, categoryFromSlug, categoryPath, categorySlug, clip, curatedSeo, firstSentence } from "@/lib/resource-seo";
 import { CATEGORIES, categoriesOf, linkLabel, outboundHref, primaryCategory, type Category } from "@/types/resource";
+import { COLLECTIONS, MIN_ITEMS, collectionPath } from "@/lib/collections";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -49,6 +50,8 @@ export default async function Page({ params }: Props) {
   const top = items.slice(0, 5).map((x) => x.item.title);
   const free = items.filter((x) => /^yes\b/i.test(curatedSeo(x.slug)?.pricing ?? "")).map((x) => x.item.title);
   const others = CATEGORIES.filter((c) => c !== cat);
+  const all = await resourcesWithSlugs();
+  const lists = COLLECTIONS.filter((c) => c.category === cat && all.filter((x) => c.match(x.item)).length >= MIN_ITEMS);
 
   const faqs = [
     {
@@ -165,6 +168,22 @@ export default async function Page({ params }: Props) {
                 ))}
               </div>
             </section>
+
+            {lists.length > 0 && (
+              <nav aria-label="Collections" className="mt-12">
+                <h2 className="mb-3 text-fg-3">Narrower lists</h2>
+                <ul className="border-t">
+                  {lists.map((c) => (
+                    <li key={c.slug} className="border-b">
+                      <Link href={collectionPath(c.slug)} className="flex items-center justify-between gap-4 py-3 transition-colors hover:text-fg">
+                        <span className="font-medium">{c.h1.charAt(0).toUpperCase() + c.h1.slice(1)}</span>
+                        <span aria-hidden="true" className="text-fg-3">→</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
 
             <nav aria-label="Other categories" className="mt-12">
               <h2 className="mb-3 text-fg-3">More categories</h2>

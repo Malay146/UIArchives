@@ -16,6 +16,9 @@ import {
   tagsOf,
 } from "@/types/resource";
 import { Logo } from "./logo";
+import Link from "next/link";
+import { similar, shared, domainOf, type AlsoIn } from "@/lib/similar";
+import { track } from "@/lib/analytics";
 import {
   ArrowUpRightGlyph18,
   CheckGlyph18,
@@ -44,9 +47,19 @@ type Props = {
   resource: UiCardData | null;
   /** The list the drawer was opened from, for previous / next. */
   list: UiCardData[];
+  /** Every resource, so "More like this" isn't limited by the current search. */
+  all: UiCardData[];
+  /** The same product elsewhere on the site, keyed by domain. */
+  alsoIn: AlsoIn;
   numberOf: (r: UiCardData) => number;
-  onSelect: (r: UiCardData) => void;
+  onSelect: (r: UiCardData, via?: "drawer" | "related") => void;
   onClose: () => void;
+};
+
+/** Shared categories count double; shared tags (React, Open Source…) break ties. */
+const likeness = (a: UiCardData, b: UiCardData) => {
+  const cats = shared(categoriesOf(a), categoriesOf(b));
+  return cats ? cats * 2 + shared(tagsOf(a), tagsOf(b)) : 0;
 };
 
 /**
@@ -56,6 +69,8 @@ type Props = {
 export function ResourceDrawer({
   resource,
   list,
+  all,
+  alsoIn,
   numberOf,
   onSelect,
   onClose,
@@ -64,7 +79,7 @@ export function ResourceDrawer({
     <Sheet
       item={resource}
       list={list}
-      onSelect={onSelect}
+      onSelect={(r) => onSelect(r)}
       onClose={onClose}
       labelledBy="drawer-title"
     >
@@ -72,7 +87,8 @@ export function ResourceDrawer({
         <Details
           resource={r}
           number={numberOf(r)}
-          list={list}
+          all={all}
+          also={alsoIn[domainOf(r.links?.website)] ?? []}
           onSelect={onSelect}
         />
       )}
@@ -85,13 +101,15 @@ export function ResourceDrawer({
 function Details({
   resource: r,
   number,
-  list,
+  all,
+  also,
   onSelect,
 }: {
   resource: UiCardData;
   number: number;
-  list: UiCardData[];
-  onSelect: (r: UiCardData) => void;
+  all: UiCardData[];
+  also: { label: string; href: string }[];
+  onSelect: (r: UiCardData, via?: "drawer" | "related") => void;
 }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => setCopied(false), [r]);
@@ -128,9 +146,7 @@ function Details({
   const cats = categoriesOf(r);
   const tags = tagsOf(r).filter((t) => !(cats as string[]).includes(t));
   const primary = primaryCategory(r);
-  const related = list
-    .filter((x) => x !== r && primaryCategory(x) === primary)
-    .slice(0, 6);
+  const related = similar(r, all, likeness, 6);
 
   const copy = async () => {
     try {
@@ -279,18 +295,37 @@ function Details({
               {href.replace(/^https?:\/\//, "").replace(/\/$/, "")}
             </span>
           </SheetRow>
+          {also.length > 0 && (
+            <SheetRow label="Also on UIArchives">
+              <span className="flex flex-wrap justify-end gap-x-3">
+                {also.map((a) => (
+                  <Link
+                    key={a.href}
+                    href={a.href}
+                    onClick={() => track("related_clicked", { from: "resources", to: a.href, kind: "also_in" })}
+                    className="link text-fg"
+                  >
+                    {a.label}
+                  </Link>
+                ))}
+              </span>
+            </SheetRow>
+          )}
         </dl>
       </SheetSection>
 
       {/* Nearby */}
       {related.length > 0 && (
-        <SheetSection title={`More in ${primary}`}>
+        <SheetSection title="More like this">
           <ul className="grid gap-px overflow-hidden rounded-lg bg-line shadow-[0_0_0_1px_var(--line)] sm:grid-cols-2">
             {related.map((x) => (
               <li key={x.title} className="bg-bg">
                 <button
                   type="button"
-                  onClick={() => onSelect(x)}
+                  onClick={() => {
+                    track("related_clicked", { from: "resources", to: x.title, kind: "similar" });
+                    onSelect(x, "related");
+                  }}
                   className="flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-hover"
                 >
                   <Logo resource={x} className="size-6" />

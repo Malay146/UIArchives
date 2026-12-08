@@ -56,7 +56,9 @@ const todo = local;
 const needsRow = (r) => {
   const live = remote.get(`${r.section}|${r.dedupe_key}`);
   if (live?.status !== "approved") return true;
-  return live.data !== r.data && (r.reviewed_at ?? 0) > (live.reviewed_at ?? 0);
+  // Edits made locally after the last pull (a new preview) win; production
+  // never had them. Rows pulled from production match it exactly.
+  return live.data !== r.data && (r.reviewed_at ?? 0) >= (live.reviewed_at ?? 0);
 };
 console.log(`${local.filter(needsRow).length} approved item(s) to sync; checking media for all ${local.length}.`);
 

@@ -5,6 +5,7 @@ import { CATEGORIES } from "@/types/resource";
 import { HUBS, alternativesPath, alternativesSlugs, alternativesTitle, categoryPath } from "@/lib/resource-seo";
 import ALTERNATIVES, { bestForInline } from "@/data/alternatives";
 import { itemPath, resourcesWithSlugs, skillsWithSlugs } from "@/lib/server/items";
+import { COLLECTIONS, MIN_ITEMS, collectionPath } from "@/lib/collections";
 
 /**
  * /llms.txt — a plain-text map of the site for AI assistants that browse on a
@@ -28,6 +29,13 @@ export async function GET() {
     "## Resource categories",
     "",
     ...CATEGORIES.map((c) => `- [${HUBS[c].title}](${url(categoryPath(c))}): ${HUBS[c].description}`),
+    "",
+    "## Collections",
+    "",
+    ...COLLECTIONS.filter((c) => resources.filter((r) => c.match(r.item)).length >= MIN_ITEMS).map(
+      (c) => `- [${c.title}](${url(collectionPath(c.slug))}): ${c.description}`,
+    ),
+    `- [New this week](${url("/new")}): The latest additions across every section, week by week.`,
     "",
     "## Comparisons",
     "",

@@ -8,7 +8,7 @@ import { SectionIcon } from "./section-icon";
  * place, with how much is in each. The current section's content — intro,
  * search, filters, results — fills the rest.
  */
-export async function ArchiveShell({ active, children }: { active: SectionSlug; children: React.ReactNode }) {
+export async function ArchiveShell({ active, children }: { active?: SectionSlug; children: React.ReactNode }) {
   const counts = await getSectionCounts();
   return (
     <div className="mx-auto max-w-[1920px] lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
@@ -41,6 +41,12 @@ export async function ArchiveShell({ active, children }: { active: SectionSlug; 
             })}
           </ul>
           <div className="mt-6 border-t pt-4">
+            <Link href="/new" className="flex rounded-md px-2 py-1.5 text-fg-2 transition-colors hover:text-fg">
+              New this week
+            </Link>
+            <Link href="/collections" className="flex rounded-md px-2 py-1.5 text-fg-2 transition-colors hover:text-fg">
+              Collections
+            </Link>
             <Link href="/blog" className="flex rounded-md px-2 py-1.5 text-fg-2 transition-colors hover:text-fg">
               Journal
             </Link>

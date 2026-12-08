@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { resourcesWithSlugs, itemPath } from "@/lib/server/items";
+import { resourcesWithSlugs, itemPath, alsoInFor } from "@/lib/server/items";
 import { JsonLd, collectionPage } from "@/lib/seo";
 import { getResources } from "@/lib/server/published";
 import { CATEGORIES, categoriesOf } from "@/types/resource";
@@ -10,6 +10,7 @@ import { ArchiveShell } from "@/components/site/archive-shell";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { Directory } from "@/components/directory/directory";
+import { COLLECTIONS, MIN_ITEMS, collectionPath } from "@/lib/collections";
 
 export const metadata: Metadata = {
   title: { absolute: "UIArchives — UI Component Libraries, Design Tools & Resources" },
@@ -50,7 +51,7 @@ export default async function Home() {
             </Link>
           </SectionIntro>
           <div id="index" className="scroll-mt-[var(--header-h)]">
-            <Directory resources={cardData} />
+            <Directory resources={cardData} alsoIn={await alsoInFor("resources")} />
           </div>
           <nav aria-label="Browse by category" className="px-4 pt-16 sm:px-6">
             <h2 className="mb-3 text-fg-3">Browse by category</h2>
@@ -66,6 +67,26 @@ export default async function Home() {
                   </li>
                 ) : null;
               })}
+            </ul>
+          </nav>
+          <nav aria-label="Collections" className="px-4 pt-12 sm:px-6">
+            <h2 className="mb-3 flex items-baseline justify-between text-fg-3">
+              Collections
+              <Link href="/new" className="text-[13px] transition-colors hover:text-fg">
+                New this week →
+              </Link>
+            </h2>
+            <ul className="flex flex-wrap gap-2">
+              {COLLECTIONS.filter((c) => cardData.filter(c.match).length >= MIN_ITEMS).map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={collectionPath(c.slug)}
+                    className="inline-flex h-8 items-center rounded-md px-3 text-fg-2 shadow-[0_0_0_1px_var(--line-strong)] transition-colors hover:bg-hover hover:text-fg"
+                  >
+                    {c.h1.charAt(0).toUpperCase() + c.h1.slice(1)}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
         </ArchiveShell>

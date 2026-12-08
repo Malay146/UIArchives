@@ -19,6 +19,7 @@ export type AnalyticsEvent =
   | "command_menu_opened"
   | "command_menu_selected"
   | "resource_opened" // resource drawer opened
+  | "related_clicked" // a "More like this" / "Also in" link inside a panel or page
   | "submission_sent"
   | "submission_failed"
   | "review_decision"
@@ -43,6 +44,27 @@ export function flushWaiting() {
 /** Send an event. Safe to call anywhere, including before PostHog loads. */
 export function track(event: AnalyticsEvent, props?: Record<string, unknown>) {
   whenReady(() => posthog.capture(event, props));
+}
+
+/**
+ * Count an item opened in a panel as a view of that item's own page.
+ *
+ * Panels keep the list underneath and only change the query string, which
+ * PostHog's automatic pageviews ignore (they fire on path changes). Without
+ * this, someone who opens ten items shows up as one pageview. Each call is a
+ * real view of a distinct page, sent with that page's canonical path and
+ * marked `view_type: "panel"`, so panel views can be split from full loads.
+ */
+export function trackPanelView(path: string, props?: Record<string, unknown>) {
+  whenReady(() => {
+    const url = new URL(path, window.location.origin);
+    posthog.capture("$pageview", {
+      $current_url: url.href,
+      $pathname: url.pathname,
+      view_type: "panel",
+      ...props,
+    });
+  });
 }
 
 /**

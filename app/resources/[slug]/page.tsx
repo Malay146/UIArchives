@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import siteMeta from "@/data/site-meta.json";
 import snapshots from "@/data/snapshots.json";
-import { resourcesWithSlugs, findBySlug, itemPath } from "@/lib/server/items";
+import { resourcesWithSlugs, findBySlug, itemPath, alsoInFor } from "@/lib/server/items";
+import { domainOf } from "@/lib/similar";
 import { ItemPage, tagList, externalButton } from "@/components/seo/item-page";
 import { Logo } from "@/components/directory/logo";
 import { JsonLd, abs, breadcrumbs, SITE_NAME } from "@/lib/seo";
@@ -74,6 +75,7 @@ export default async function Page({ params }: Props) {
   if (!hit) notFound();
   const r = hit.item;
   const key = logoKey(r);
+  const also = (await alsoInFor("resources"))[domainOf(r.links?.website)] ?? [];
   const meta =
     (META[key] && { ...META[key] }) ??
     (r.headline || r.metaDescription
@@ -239,6 +241,7 @@ export default async function Page({ params }: Props) {
           ...(cats.length > 1 ? [{ label: "Also in", value: tagList(cats.filter((c) => c !== primary)) }] : []),
           ...(tags.length ? [{ label: "Tags", value: tagList(tags) }] : []),
           { label: social ? "X profile" : "Website", value: <a href={outboundHref(r)} target="_blank" rel="noopener" className="link hover:text-fg">{linkLabel(r)}</a> },
+          ...(also.length ? [{ label: "Also on UIArchives", value: <>{also.map((a, i) => <span key={a.href}>{i > 0 && " · "}<a href={a.href} className="link hover:text-fg">{r.title} {a.label}</a></span>)}</> }] : []),
         ]}
         related={related}
         relatedTitle={social ? "More people to follow" : `${r.title} alternatives`}

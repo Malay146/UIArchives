@@ -41,6 +41,7 @@ export async function getResources(): Promise<UiCardData[]> {
         ...(s(d, "logo") ? { logo: s(d, "logo") } : {}),
         ...(s(d, "headline") ? { headline: s(d, "headline") } : {}),
         ...(s(d, "metaDescription") ? { metaDescription: s(d, "metaDescription") } : {}),
+        added: iso(it.reviewed_at),
       });
     })
     .filter((r): r is UiCardData => !!r);
@@ -142,6 +143,7 @@ export async function getSkills(): Promise<Skill[]> {
         .map((line) => line.split(/\s[—–-]\s/))
         .filter(([n]) => n?.trim())
         .map(([name, ...rest]) => ({ name: name.trim(), summary: rest.join(" — ").trim() })),
+      added: iso(it.reviewed_at),
     };
   });
   return uniqueBy([...skills, ...extra], (k) => [identityOf(k.repo)]).map((k) => ({

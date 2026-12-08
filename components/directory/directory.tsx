@@ -10,11 +10,12 @@ import { FilterBar } from "@/components/collection/filter-bar";
 import { SET_CATEGORY } from "@/lib/command";
 import { withSlugs } from "@/lib/slug";
 import { useProgressive } from "@/lib/use-progressive";
-import { track, useSearchTracking } from "@/lib/analytics";
+import { track, trackPanelView, useSearchTracking } from "@/lib/analytics";
+import type { AlsoIn } from "@/lib/similar";
 
 const ALL = "All";
 
-export function Directory({ resources }: { resources: UiCardData[] }) {
+export function Directory({ resources, alsoIn = {} }: { resources: UiCardData[]; alsoIn?: AlsoIn }) {
   const { query, setQuery, results } = useProductSearch(resources);
   const [category, setCategory] = useState<string>(ALL);
   const [selected, setSelected] = useState<UiCardData | null>(null);
@@ -66,19 +67,28 @@ export function Directory({ resources }: { resources: UiCardData[] }) {
   const visibleRef = useRef<UiCardData[]>([]);
   visibleRef.current = visible;
 
+  // Each open is a view of that resource's own page (see trackPanelView).
+  const viewed = useCallback(
+    (r: UiCardData, via: string) => trackPanelView(`/resources/${slugOf.get(r)}`, { section: "resources", via }),
+    [slugOf],
+  );
+
   const openDrawer = useCallback((r: UiCardData) => {
     track("resource_opened", { section: "resources", title: r.title, key: logoKey(r), via: "list" });
+    viewed(r, "list");
     setDrawerList(visibleRef.current.includes(r) ? visibleRef.current : resources);
     setSelected(r);
     setUrlResource(r);
-  }, [resources]);
+  }, [resources, viewed]);
 
-  const selectInDrawer = useCallback((r: UiCardData) => {
-    track("resource_opened", { section: "resources", title: r.title, key: logoKey(r), via: "drawer" });
+  /** ↑/↓ and the "More like this" list inside the drawer. */
+  const selectInDrawer = useCallback((r: UiCardData, via: "drawer" | "related" = "drawer") => {
+    track("resource_opened", { section: "resources", title: r.title, key: logoKey(r), via });
+    viewed(r, via);
     setDrawerList((list) => (list.includes(r) ? list : resources));
     setSelected(r);
     setUrlResource(r);
-  }, [resources]);
+  }, [resources, viewed]);
 
   const closeDrawer = useCallback(() => {
     setSelected(null);
@@ -235,6 +245,8 @@ export function Directory({ resources }: { resources: UiCardData[] }) {
       <ResourceDrawer
         resource={selected}
         list={drawerList}
+        all={resources}
+        alsoIn={alsoIn}
         numberOf={(r) => numberOf.get(r) ?? 0}
         onSelect={selectInDrawer}
         onClose={closeDrawer}

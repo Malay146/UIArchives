@@ -17,6 +17,12 @@ export function Footer() {
           <BadgeMarquee />
         </div>
         <div className="flex items-center gap-5">
+          <Link href="/new" className="link hover:text-fg">
+            New
+          </Link>
+          <Link href="/collections" className="link hover:text-fg">
+            Collections
+          </Link>
           <Link href="/about" className="link hover:text-fg">
             About
           </Link>

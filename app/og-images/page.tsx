@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ogImagesWithSlugs, itemPath } from "@/lib/server/items";
+import { ogImagesWithSlugs, itemPath, alsoInFor } from "@/lib/server/items";
 import { JsonLd, collectionPage } from "@/lib/seo";
 import { getOgImages } from "@/lib/server/published";
 import { Header } from "@/components/site/header";
@@ -47,7 +47,7 @@ export default async function Page() {
               Submit an OG image
             </Link>
           </SectionIntro>
-          <OgImages items={ogImages} />
+          <OgImages items={ogImages} alsoIn={await alsoInFor("og-images")} />
         </ArchiveShell>
       </main>
       <Footer />

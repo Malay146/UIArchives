@@ -1,5 +1,5 @@
 import { env } from "@/lib/server/env";
-import { createItem, getItem, logRun, reviewItem } from "@/lib/server/db";
+import { createItem, getItem, logRun, reviewItem, updateItemData } from "@/lib/server/db";
 import { enrich, appStoreError } from "@/lib/server/enrich";
 import { SECTION_SCHEMAS, isSectionKey, validate, MIN_SKILL_STARS } from "@/lib/section-schemas";
 import { captureServer } from "@/lib/server/analytics";
@@ -49,7 +49,8 @@ export async function POST(req: Request) {
         results.push({ section: it.section, status: "invalid", error: "Couldn't fetch the image URL" });
         continue;
       }
-      await reviewItem(item.id, item.status === "pending" ? "approved" : item.status, { ...item.data, image }, item.review_note ?? null);
+      // Data only: the approval date is when it was added, and a new preview doesn't change that.
+      await updateItemData(item.id, { ...item.data, image });
       results.push({ section: it.section, status: "published", id: item.id });
       continue;
     }
