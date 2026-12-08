@@ -1,5 +1,5 @@
 import { env } from "@/lib/server/env";
-import { createItem, logRun, reviewItem } from "@/lib/server/db";
+import { createItem, getItem, logRun, reviewItem } from "@/lib/server/db";
 import { enrich, appStoreError } from "@/lib/server/enrich";
 import { SECTION_SCHEMAS, isSectionKey, validate, MIN_SKILL_STARS } from "@/lib/section-schemas";
 import { captureServer } from "@/lib/server/analytics";
@@ -17,13 +17,17 @@ const REVIEWED_SECTIONS: string[] = [];
  * `approved`.
  *
  * POST { origin: "claude", items: [{ section, data }] }  (max 25 per call)
+ *
+ * Pass `id` to add an image to an item that already exists (e.g. a public
+ * submission approved without a preview): { section, id, data: { image } },
+ * where image is a remote URL that gets copied into our media.
  */
 export async function POST(req: Request) {
   const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
   if (!env.INGEST_TOKEN || token.length < 32 || token !== env.INGEST_TOKEN) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const body = (await req.json().catch(() => null)) as { origin?: string; items?: { section?: string; data?: Record<string, unknown> }[] } | null;
+  const body = (await req.json().catch(() => null)) as { origin?: string; items?: { section?: string; id?: string; data?: Record<string, unknown> }[] } | null;
   const items = (body?.items ?? []).slice(0, 25);
   const origin = String(body?.origin ?? "claude").slice(0, 40);
 
@@ -31,6 +35,22 @@ export async function POST(req: Request) {
   for (const it of items) {
     if (!isSectionKey(it.section) || !it.data) {
       results.push({ section: String(it.section), status: "invalid", error: "Unknown section or missing data" });
+      continue;
+    }
+    if (it.id) {
+      const item = await getItem(String(it.id));
+      const url = typeof it.data.image === "string" && /^https?:\/\//.test(it.data.image) ? it.data.image : "";
+      if (!item || item.section !== it.section || !url) {
+        results.push({ section: it.section, status: "invalid", error: "Unknown item, or no image URL to add" });
+        continue;
+      }
+      const image = await storeRemote(`${it.section}/${crypto.randomUUID().slice(0, 8)}`, url).catch(() => "");
+      if (!image) {
+        results.push({ section: it.section, status: "invalid", error: "Couldn't fetch the image URL" });
+        continue;
+      }
+      await reviewItem(item.id, item.status === "pending" ? "approved" : item.status, { ...item.data, image }, item.review_note ?? null);
+      results.push({ section: it.section, status: "published", id: item.id });
       continue;
     }
     const reviewed = REVIEWED_SECTIONS.includes(it.section);

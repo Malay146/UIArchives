@@ -45,13 +45,19 @@ if (!dbId || !kvId) throw new Error("Production D1 or KV namespace not found.");
 const remoteRows = (sql) => json(cf(["d1", "query", dbId, "--sql", sql]))[0].results;
 
 const local = sqlite(localDb, "SELECT * FROM items WHERE status = 'approved'");
-const remote = new Map(remoteRows("SELECT id, section, dedupe_key, status FROM items").map((r) => [`${r.section}|${r.dedupe_key}`, r]));
+const remote = new Map(remoteRows("SELECT id, section, dedupe_key, status, data, reviewed_at FROM items").map((r) => [`${r.section}|${r.dedupe_key}`, r]));
 const remoteIds = new Set([...remote.values()].map((r) => r.id));
 
 // Every approved item gets its media checked (repairs earlier gaps too);
-// rows are only written for items production doesn't have as approved.
+// rows are written for items production doesn't have as approved, and for
+// approved items edited locally since (e.g. a preview image added), but only
+// when the local edit is newer than production's, so live edits aren't undone.
 const todo = local;
-const needsRow = (r) => remote.get(`${r.section}|${r.dedupe_key}`)?.status !== "approved";
+const needsRow = (r) => {
+  const live = remote.get(`${r.section}|${r.dedupe_key}`);
+  if (live?.status !== "approved") return true;
+  return live.data !== r.data && (r.reviewed_at ?? 0) > (live.reviewed_at ?? 0);
+};
 console.log(`${local.filter(needsRow).length} approved item(s) to sync; checking media for all ${local.length}.`);
 
 const tmp = mkdtempSync(join(tmpdir(), "uia-media-"));
