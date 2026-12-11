@@ -62,6 +62,19 @@ const needsRow = (r) => {
 };
 console.log(`${local.filter(needsRow).length} approved item(s) to sync; checking media for all ${local.length}.`);
 
+// Hundreds of HEAD checks against the live site: one dropped connection
+// shouldn't abort the whole sync, so retry a few times with a short backoff.
+async function fetchRetry(url, init, tries = 4) {
+  for (let i = 1; ; i++) {
+    try {
+      return await fetch(url, init);
+    } catch (err) {
+      if (i >= tries) throw err;
+      await new Promise((r) => setTimeout(r, 500 * i));
+    }
+  }
+}
+
 const tmp = mkdtempSync(join(tmpdir(), "uia-media-"));
 const COLS = ["id", "section", "status", "source", "origin", "data", "dedupe_key", "submitter_name", "submitter_email", "review_note", "created_at", "reviewed_at"];
 let synced = 0;
@@ -72,7 +85,7 @@ for (const row of todo) {
   let mediaOk = true;
 
   for (const key of keys) {
-    const live = await fetch(`${SITE}/media/${key}`, { method: "HEAD" });
+    const live = await fetchRetry(`${SITE}/media/${key}`, { method: "HEAD" });
     if (live.ok) continue;
     const res = await fetch(`${LOCAL}/media/${key}`);
     if (!res.ok) { console.error(`  ✗ ${label}: local media missing (${key})`); mediaOk = false; break; }
