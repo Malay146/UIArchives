@@ -322,7 +322,7 @@ export function CommandMenu({ posts }: { posts: CommandPost[] }) {
         hint: "Suggest something worth adding.",
         keywords: "submit add suggest resource contribute",
         icon: <PlusGlyph18 className={iconClass} />,
-        run: () => router.push("/submit"),
+        run: () => router.push("/submit/resources"),
       },
       {
         kind: "action",

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { skillsWithSlugs, itemPath } from "@/lib/server/items";
 import { JsonLd, collectionPage } from "@/lib/seo";
@@ -40,13 +39,7 @@ export default async function Page() {
               { label: "Skill sets", value: skills.length },
               { label: "Skills", value: total },
             ]}
-          >
-            <Link href="/submit/skills"
-              className="press inline-flex h-8 items-center rounded-md bg-fg px-3 font-medium text-bg transition-opacity hover:opacity-85"
-            >
-              Submit a skill
-            </Link>
-          </SectionIntro>
+          />
           <Skills items={skills} />
         </ArchiveShell>
       </main>

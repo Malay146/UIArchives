@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { ogImagesWithSlugs, itemPath, alsoInFor } from "@/lib/server/items";
 import { JsonLd, collectionPage } from "@/lib/seo";
@@ -40,13 +39,7 @@ export default async function Page() {
               { label: "Images", value: ogImages.length },
               { label: "Light / Dark", value: `${light} / ${ogImages.length - light}` },
             ]}
-          >
-            <Link href="/submit/og-images"
-              className="press inline-flex h-8 items-center rounded-md bg-fg px-3 font-medium text-bg transition-opacity hover:opacity-85"
-            >
-              Submit an OG image
-            </Link>
-          </SectionIntro>
+          />
           <OgImages items={ogImages} alsoIn={await alsoInFor("og-images")} />
         </ArchiveShell>
       </main>

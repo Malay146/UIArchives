@@ -143,7 +143,7 @@ export default async function Page() {
         <section className="mt-12">
           <h2 className="mb-3 text-fg-3">Suggestions and corrections</h2>
           <p className="text-[15px] leading-[1.75] text-fg-2">
-            Know something that belongs here, or spotted a mistake? <Link href="/submit" className="link text-fg">Submit it</Link>,
+            Know something that belongs here, or spotted a mistake? <Link href="/submit/resources" className="link text-fg">Submit it</Link>,
             message <a href={AUTHOR.x} target="_blank" rel="noopener noreferrer" className="link text-fg">@pmalay694</a> on X, or open
             an issue on <a href="https://github.com/Malay146/UIArchives" target="_blank" rel="noopener noreferrer" className="link text-fg">GitHub</a> —
             the site's code is open source.

@@ -50,8 +50,8 @@ export async function ArchiveShell({ active, children }: { active?: SectionSlug;
             <Link href="/blog" className="flex rounded-md px-2 py-1.5 text-fg-2 transition-colors hover:text-fg">
               Journal
             </Link>
-            <Link href="/submit" className="flex rounded-md px-2 py-1.5 text-fg-2 transition-colors hover:text-fg">
-              Submit something
+            <Link href="/submit/resources" className="flex rounded-md px-2 py-1.5 text-fg-2 transition-colors hover:text-fg">
+              Submit a resource
             </Link>
             <Link href="/about" className="flex rounded-md px-2 py-1.5 text-fg-2 transition-colors hover:text-fg">
               About

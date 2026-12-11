@@ -26,6 +26,7 @@ export async function POST(req: Request) {
 
   const section = form.get("section");
   if (!isSectionKey(section)) return fail("Unknown section.");
+  if (section !== "resources") return fail("Only resources take submissions.");
   const schema = SECTION_SCHEMAS[section];
 
   const name = String(form.get("submitterName") ?? "").trim().slice(0, 80);

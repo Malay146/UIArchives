@@ -217,7 +217,7 @@ export function CollectionView<T>({ items, facets, text, getKey, noun, layout, d
           <div className="px-4 py-20 sm:px-6">
             <p>{empty.title}</p>
             <p className="mt-1 max-w-[460px] text-fg-2">{empty.body}</p>
-            <Link href="/submit" className="link mt-4 inline-block text-fg">
+            <Link href="/submit/resources" className="link mt-4 inline-block text-fg">
               Suggest something
             </Link>
           </div>

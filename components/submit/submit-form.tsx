@@ -71,8 +71,8 @@ export function SubmitForm({ section }: { section: SectionKey }) {
           <button type="button" className="link text-fg" onClick={() => setStatus(null)}>
             Submit another {schema.noun}
           </button>
-          <Link href="/submit" className="link text-fg-2 hover:text-fg">
-            Choose another section
+          <Link href="/" className="link text-fg-2 hover:text-fg">
+            Back to resources
           </Link>
         </div>
       </div>
