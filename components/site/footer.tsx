@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Mark } from "./logo";
 import { BadgeMarquee } from "./badge-marquee";
-import { GithubGlyph32, XTwitterGlyph32 } from "@/components/icons";
 
 export function Footer() {
   return (
@@ -29,26 +28,6 @@ export function Footer() {
           <Link href="/submit/resources" className="link hover:text-fg">
             Submit
           </Link>
-          <a
-            href="https://github.com/Malay146/UIArchives"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="UIArchives on GitHub"
-            title="GitHub"
-            className="transition-colors hover:text-fg"
-          >
-            <GithubGlyph32 aria-hidden="true" className="size-4" />
-          </a>
-          <a
-            href="https://x.com/pmalay694"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="UIArchives on X"
-            title="X"
-            className="transition-colors hover:text-fg"
-          >
-            <XTwitterGlyph32 aria-hidden="true" className="size-3.5" />
-          </a>
         </div>
       </div>
     </footer>
