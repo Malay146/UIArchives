@@ -61,7 +61,12 @@ export default async function Page({ params }: Props) {
     ...(free.length >= 2
       ? [{ q: `Which of these are free?`, a: `${free.join(", ")} are free to use. Several others have a free tier with paid extras — each resource page notes what's free.` }]
       : []),
+    ...(hub.faqs ?? []),
   ];
+  const compare = (hub.compare ?? []).flatMap((c) => {
+    const hit = all.find((x) => x.slug === c.slug);
+    return hit ? [{ ...c, name: hit.item.title }] : [];
+  });
 
   const jsonLd = [
     collectionPage({
@@ -156,6 +161,49 @@ export default async function Page({ params }: Props) {
                 );
               })}
             </ol>
+
+            {hub.howToChoose && (
+              <section className="mt-12">
+                <h2 className="text-[17px] font-medium text-fg">How to choose</h2>
+                <div className="mt-3 flex max-w-[62ch] flex-col gap-3 text-[15px] leading-[1.75] text-fg-2 text-pretty">
+                  {hub.howToChoose.map((p) => (
+                    <p key={p}>{p}</p>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {compare.length > 0 && (
+              <section className="mt-12">
+                <h2 className="mb-3 text-fg-3">At a glance</h2>
+                <div className="overflow-x-auto rounded-lg shadow-[0_0_0_1px_var(--line)]">
+                  <table className="w-full min-w-[560px] text-left text-[14px]">
+                    <thead>
+                      <tr className="border-b text-[13px] text-fg-3">
+                        <th scope="col" className="px-4 py-2.5 font-normal">Library</th>
+                        <th scope="col" className="px-4 py-2.5 font-normal">Best for</th>
+                        <th scope="col" className="px-4 py-2.5 font-normal">Price</th>
+                        <th scope="col" className="px-4 py-2.5 font-normal">Works with</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {compare.map((c) => (
+                        <tr key={c.slug} className="border-b last:border-b-0">
+                          <th scope="row" className="px-4 py-2.5 font-medium">
+                            <Link href={itemPath.resources(c.slug)} className="link hover:text-fg">
+                              {c.name}
+                            </Link>
+                          </th>
+                          <td className="px-4 py-2.5 text-fg-2">{c.bestFor}</td>
+                          <td className="px-4 py-2.5 text-fg-2">{c.price}</td>
+                          <td className="px-4 py-2.5 text-fg-2">{c.stack}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
 
             <section className="mt-12">
               <h2 className="mb-3 text-fg-3">Questions</h2>

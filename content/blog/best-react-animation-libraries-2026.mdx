@@ -1,0 +1,109 @@
+---
+title: "The Best Animation Libraries for React in 2026"
+description: "The best React animation libraries in 2026: Motion, GSAP, React Spring, plus animated kits like Magic UI and Motion Primitives, and which to use when."
+excerpt: "Motion, GSAP or React Spring? And when to skip the library and copy finished animated components instead."
+date: "2026-12-13"
+category: "React"
+tags: ["Animation", "React", "Motion", "GSAP", "Framer Motion"]
+coverImage: "/blogs/best-react-animation-libraries-2026.png"
+---
+
+**Short answer:** use **[Motion](/resources/framer-motion)** (formerly Framer Motion) for most React interfaces. Use **[GSAP](/resources/gsap)** for complex timelines and scroll sequences; it's now completely free. Use **React Spring** if you want physics-based motion. If you'd rather not write animation code at all, copy finished components from **[Magic UI](/resources/magic-ui)**, **[Motion Primitives](/resources/motion-primitives)** or **[React Bits](/resources/reactbits)**.
+
+There are two kinds of tool here. **Animation libraries** give you an API to animate anything. **Animated component kits** give you finished components, such as marquees, text effects and animated tabs, already built with one of those libraries. Most projects use one of each.
+
+## Animation libraries at a glance
+
+| Library | Best for | Licence | Works with |
+| --- | --- | --- | --- |
+| [Motion](/resources/framer-motion) | UI motion in React | MIT | React, JavaScript, Vue |
+| [GSAP](/resources/gsap) | Timelines and scroll | Free, all plugins | Any framework |
+| React Spring | Spring physics | MIT | React |
+| Anime.js | Light, framework-free | MIT | Vanilla JS |
+| [Rive](/resources/rive) | Designer-made, interactive | Free plan + paid | Web, iOS, Android |
+| [Lottie](/resources/lottiefiles) | Ready-made animations | Free + premium files | Web and mobile |
+
+## 1. Motion (formerly Framer Motion)
+
+**Best for:** everyday UI motion in React.
+
+[Motion](/resources/framer-motion) is the default React animation library. You swap a `div` for `motion.div` and describe the target state; Motion handles the rest. It's strongest where CSS struggles:
+
+- **Layout animations:** add `layout` and elements animate smoothly when their size or position changes.
+- **Exit animations:** `AnimatePresence` lets components animate out before they unmount.
+- **Gestures:** hover, tap, drag and pan with spring physics built in.
+
+It's MIT-licensed and now works outside React too, with a vanilla JavaScript and a Vue version.
+
+**Watch out for:** long, choreographed sequences get awkward. That's where GSAP wins.
+
+## 2. GSAP
+
+**Best for:** scroll-driven storytelling and complex timelines.
+
+[GSAP](/resources/gsap) is the most powerful animation library on the web, and it isn't tied to React. Timelines let you sequence dozens of animations precisely, and ScrollTrigger links them to scroll position. Since Webflow acquired it, **all of GSAP is free**, including commercial use and the plugins that used to be paid, such as ScrollTrigger, SplitText and MorphSVG.
+
+In React, use the official `@gsap/react` package and its `useGSAP` hook, which cleans up animations when components unmount.
+
+**Use it when:** you're building a marketing site with scroll sequences, or animation is the product.
+
+## 3. React Spring
+
+**Best for:** motion that feels physical.
+
+[React Spring](https://react-spring.dev) animates with spring physics instead of durations and easing curves, so interruptions and gestures feel natural. Hooks cover single values, lists and transitions. Pick it if Motion's springs aren't enough or you want finer control over physics.
+
+## 4. Rive and Lottie
+
+**Best for:** animations a designer makes in an editor.
+
+When an animation is illustrated rather than structural, such as a loader, an onboarding scene or a mascot, don't hand-code it. Design it in [Rive](/resources/rive), which supports interactive state machines and has a small runtime, or use a [Lottie](/resources/lottiefiles) file exported from After Effects or found on LottieFiles.
+
+## Animated component kits
+
+These give you finished components to copy or install with the shadcn CLI. Most are built on Motion and Tailwind CSS, so they fit straight into shadcn/ui projects.
+
+| Kit | Best for | Price |
+| --- | --- | --- |
+| [Magic UI](/resources/magic-ui) | Landing-page effects | Free, open source |
+| [Motion Primitives](/resources/motion-primitives) | Subtle product motion | Free, open source |
+| [Animate UI](/resources/animate-ui) | Animated tabs, dialogs, buttons | Free, open source |
+| [React Bits](/resources/reactbits) | Text and background effects | Free, open source |
+| [Cult UI](/resources/cult-ui) | Crafted shadcn/ui details | Free, MIT |
+| [Aceternity UI](/resources/aceternity-ui) | Bold hero sections | Free + paid plan |
+
+Choosing between the two most popular? We compared them in [Aceternity UI vs Magic UI](/blog/aceternity-ui-vs-magic-ui). For more options, see [Motion Primitives alternatives](/alternatives/motion-primitives).
+
+## Do you need a library at all?
+
+Often, no. Modern CSS covers a lot of what used to need JavaScript:
+
+- **Transitions and keyframes** for hover states, fades and simple entrances.
+- **View transitions** to animate between pages or states with one API.
+- **Scroll-driven animations** with `animation-timeline: scroll()` and `view()`, without a scroll listener.
+
+Our guide to [view transitions and scroll animations](/blog/view-transitions-scroll-animations-guide) covers what's supported today. Reach for a library when you need layout animations, exit animations, gestures or precise timelines.
+
+## How to choose
+
+1. **Building a React app?** Start with Motion. It covers most needs with the least code.
+2. **Scroll storytelling or a non-React site?** GSAP.
+3. **Want natural, interruptible motion?** React Spring.
+4. **Want finished animated components?** Magic UI for marketing pages, Motion Primitives or Animate UI for product UI.
+5. **Animation drawn by a designer?** Rive or Lottie.
+
+See every option in our [animation category](/categories/animation), or compare [Framer Motion alternatives](/alternatives/framer-motion).
+
+## FAQ
+
+### Is Framer Motion the same as Motion?
+
+Yes. Framer Motion was renamed Motion when it became an independent project. The React package is now `motion` (import from `motion/react`), and the old `framer-motion` package still works.
+
+### Is GSAP free for commercial use?
+
+Yes. Since Webflow acquired GSAP, the entire toolset, including former Club plugins like SplitText and MorphSVG, is free for commercial projects.
+
+### Motion or GSAP for React?
+
+Motion for UI motion inside components: layout changes, exits, gestures. GSAP for long timelines and scroll-driven sequences. Many sites use both.

@@ -1,0 +1,105 @@
+---
+title: "The 8 Best Free Icon Libraries for UI Design (2026)"
+description: "The best free icon libraries for UI design in 2026: Lucide, Tabler Icons, Phosphor, Iconoir and more, compared by size, style, licence and React support."
+excerpt: "Eight open-source icon sets you can ship without attribution, and how to pick one that will still fit your product in a year."
+date: "2026-12-13"
+category: "Design"
+tags: ["Icons", "SVG", "React", "Open Source", "UI Design"]
+coverImage: "/blogs/best-free-icon-libraries-2026.png"
+---
+
+**Short answer:** for most product UI, use **[Lucide](/resources/lucide)**, the default in shadcn/ui projects. If you need more icons with the same feel, use **[Tabler Icons](/resources/tabler-icons)**. If you need several weights of each icon, use **Phosphor**. For company logos, add **[Simple Icons](/resources/simple-icons)**. All of them are free for commercial use with no attribution.
+
+The full [icon category](/categories/icons) has more options, including paid sets and icon marketplaces. This post covers only free, open-source libraries, because that's what most interfaces need.
+
+## The best free icon libraries at a glance
+
+| Library | Icons | Style | Licence | Best for |
+| --- | --- | --- | --- | --- |
+| [Lucide](/resources/lucide) | 1,000+ | Stroke | ISC | shadcn/ui and product UI |
+| [Tabler Icons](/resources/tabler-icons) | 6,500+ | Stroke, some filled | MIT | Dashboards, big icon needs |
+| Phosphor Icons | 1,200+ | Six weights | MIT | Several weights per icon |
+| [Iconoir](/resources/iconoir) | 1,383 | Stroke + solid | MIT | Clean, minimal UI |
+| [Remix Icon](/resources/remix-icon) | Thousands | Line + fill | Own licence (check) | Line and fill pairs |
+| Heroicons | ~300 | Outline + solid | MIT | Tailwind CSS projects |
+| [Mage Icons](/resources/mage-icons) | Varies | Several styles | Open source | Modern UI kits |
+| [Simple Icons](/resources/simple-icons) | Thousands | Brand logos | CC0 | Company and product logos |
+
+Counts are rounded and grow with every release. Check each library's site for the current number.
+
+## 1. Lucide
+
+**Best for:** product interfaces, especially shadcn/ui projects.
+
+[Lucide](/resources/lucide) started as a community fork of Feather Icons and has become the most common icon set in React apps. Every icon sits on a 24px grid with a 2px stroke, so they look consistent next to each other. Packages exist for React, Vue, Svelte, Solid and plain SVG, and you import icons one at a time, so unused icons never reach your bundle.
+
+Lucide 1.0 removed brand icons. If you used them for GitHub or X logos, switch those to Simple Icons.
+
+**Watch out for:** because it's the default, your app will look like many others. If that matters, see [Lucide alternatives](/alternatives/lucide).
+
+## 2. Tabler Icons
+
+**Best for:** dashboards and apps that need a lot of icons.
+
+[Tabler Icons](/resources/tabler-icons) has over 6,500 MIT-licensed icons, several times more than Lucide, in a similar stroke style. You can change stroke width, size and colour, and a growing number of icons have filled versions. It ships for React, Vue, SolidJS, Svelte, Figma and as a webfont.
+
+**Use it when:** you keep finding that Lucide is missing the icon you need.
+
+## 3. Phosphor Icons
+
+**Best for:** designs that need the same icon at different weights.
+
+[Phosphor](https://phosphoricons.com) has 1,200+ icons, each drawn in six weights: thin, light, regular, bold, fill and duotone. That makes it easy to use a light icon in a sidebar and a bold one in a button without mixing libraries. MIT-licensed, with React, Vue, Flutter and Figma versions.
+
+## 4. Iconoir
+
+**Best for:** minimal, calm interfaces.
+
+[Iconoir](/resources/iconoir) has 1,383 icons (1,671 SVGs once you count the solid variants), MIT-licensed, with packages for React, React Native, Vue, Solid, Flutter, Figma and Framer. Its lines are lighter than Lucide's, which suits editorial and minimal products.
+
+## 5. Remix Icon
+
+**Best for:** system UIs that need a line and a filled version of each icon.
+
+[Remix Icon](/resources/remix-icon) pairs every icon with a line and a fill style, which is handy for active states in navigation. It was Apache 2.0 for years, but its licence was updated in January 2026, so read the current terms on its site before you ship.
+
+## 6. Heroicons
+
+**Best for:** Tailwind CSS projects.
+
+[Heroicons](https://heroicons.com) comes from the makers of Tailwind CSS: a smaller, carefully drawn set in outline, solid and mini sizes, MIT-licensed. If you use Tailwind UI or Catalyst, these icons already match.
+
+## 7. Mage Icons
+
+**Best for:** a modern set with several styles.
+
+[Mage Icons](/resources/mage-icons) is a newer open-source library with clean, consistent SVG icons in several styles, built for scalable UI design. Worth a look if you want something that doesn't look like Lucide.
+
+## 8. Simple Icons
+
+**Best for:** brand and company logos.
+
+[Simple Icons](/resources/simple-icons) has SVG logos for thousands of brands, with official colours, released under CC0. Use it for "Sign in with…" buttons, integration lists and footers. For cloud provider icons, [theSVG](/resources/thesvg) and [svgl](/resources/svgl) are good companions.
+
+## How to choose
+
+1. **Pick one main library and stay with it.** Mixing sets is the quickest way to make an interface look unfinished, because stroke widths and corners stop matching.
+2. **Check the licence.** MIT, ISC and CC0 sets need no credit. Free downloads from icon marketplaces such as [Flaticon](/resources/flaticon) and [The Noun Project](/resources/the-noun-project) usually do. We compared those in [Noun Project and Flaticon alternatives](/blog/noun-project-flaticon-alternatives).
+3. **Import icons, don't load a font.** In React, import each icon as a component from the library's package. Icon fonts load every icon whether you use it or not.
+4. **Need logos? Use a brand set.** General icon libraries draw logos in their own style. Brand sets keep the official shape.
+
+Coming from Font Awesome? See [Font Awesome alternatives](/alternatives/font-awesome).
+
+## FAQ
+
+### What is the best free icon library?
+
+For interface design, Lucide or Tabler Icons. Both are open source, free for commercial use without attribution, and ship as React components. Tabler has many more icons; Lucide is the default in shadcn/ui.
+
+### Which icon library does shadcn/ui use?
+
+Lucide. New shadcn/ui projects install `lucide-react` by default, though you can swap in any other React icon package.
+
+### Do I need to credit free icons?
+
+Not for MIT- or ISC-licensed libraries like Lucide, Tabler Icons, Phosphor or Iconoir. Free downloads from marketplaces such as Flaticon and The Noun Project usually require a credit unless you pay for a plan.

@@ -158,7 +158,19 @@ export function resourceFaqs(r: UiCardData, slug: string, alts: string[], freeAl
 // Category hubs: /categories/<slug>
 // ---------------------------------------------------------------------------
 
-type Hub = { title: string; h1: string; description: string; intro: string; guides?: { title: string; href: string }[] };
+type Hub = {
+  title: string;
+  h1: string;
+  description: string;
+  intro: string;
+  guides?: { title: string; href: string }[];
+  /** "How to choose" paragraphs, shown after the list. Keep every claim checkable. */
+  howToChoose?: string[];
+  /** A short comparison table of the main picks. slug must be a resource in the archive. */
+  compare?: { slug: string; bestFor: string; price: string; stack: string }[];
+  /** Extra questions, added after the generated ones (also in FAQPage JSON-LD). */
+  faqs?: { q: string; a: string }[];
+};
 
 /** Search-facing copy per directory category. */
 export const HUBS: Record<Category, Hub> = {
@@ -168,6 +180,38 @@ export const HUBS: Record<Category, Hub> = {
     description: "Hand-picked React, Tailwind and shadcn/ui component libraries — free and paid, animated and accessible — compared in one list.",
     intro:
       "Component libraries give you ready-made buttons, dialogs, forms and whole page sections so you ship interfaces faster. This list covers copy-paste kits built on shadcn/ui and Tailwind CSS, animated component collections, and complete design systems — each one opened, checked and described by hand.",
+    guides: [
+      { title: "Best React UI libraries in 2026", href: "/blog/best-react-ui-libraries-2026" },
+      { title: "Top shadcn/ui components", href: "/blog/top-shadcn-ui-components" },
+      { title: "Best shadcn/ui blocks and templates", href: "/blog/best-shadcn-blocks-templates-2026" },
+      { title: "shadcn/ui alternatives", href: "/alternatives/shadcn" },
+      { title: "21st.dev alternatives", href: "/alternatives/21st-dev" },
+    ],
+    howToChoose: [
+      "Start with how you style. If your project uses Tailwind CSS, a copy-paste library like shadcn/ui puts the component code in your repo, so you can change anything. If you'd rather install a package and not maintain the code, MUI or Chakra UI give you a full set out of the box.",
+      "Then decide how much you need ready-made. For single components, shadcn/ui and Radix UI cover the accessible basics: dialogs, menus, tabs and forms. For whole pages, block libraries such as shadcn/studio and Shadcnblocks sell or share complete hero sections, pricing tables and dashboards built on the same components.",
+      "Add motion last. Animated collections like Magic UI, Motion Primitives and Aceternity UI sit on top of shadcn/ui and Tailwind, so you can mix them into an existing project rather than switching libraries.",
+      "Finally, check the licence and price. Most libraries here are free and open source; paid ones usually charge once for premium blocks or templates, not for the components themselves.",
+    ],
+    compare: [
+      { slug: "shadcn", bestFor: "Owning your component code", price: "Free, MIT", stack: "React + Tailwind" },
+      { slug: "radix-ui", bestFor: "Accessible, unstyled primitives", price: "Free, MIT", stack: "React" },
+      { slug: "mui", bestFor: "Big apps, data grids", price: "Free core, paid MUI X", stack: "React" },
+      { slug: "chakra-ui", bestFor: "Fast theming with style props", price: "Free, MIT", stack: "React" },
+      { slug: "daisyui", bestFor: "Tailwind with any framework", price: "Free, MIT", stack: "Tailwind plugin" },
+      { slug: "magic-ui", bestFor: "Animated landing pages", price: "Free, open source", stack: "React + Tailwind" },
+      { slug: "shadcn-studio", bestFor: "Ready-made shadcn blocks", price: "Free tier + paid", stack: "React + Tailwind" },
+    ],
+    faqs: [
+      {
+        q: "What is the best free UI component library?",
+        a: "For React with Tailwind CSS, shadcn/ui: it's free, MIT-licensed and copies accessible components into your project. If you want an installed package instead, Chakra UI and MUI's core are free too. For plain HTML and Tailwind without React, daisyUI or HyperUI.",
+      },
+      {
+        q: "Where can I find shadcn/ui blocks?",
+        a: "shadcn/studio has 1,100+ shadcn/ui blocks, pages and templates with a free tier. Shadcnblocks and Shadcn Space offer more blocks and templates for React and Tailwind. All of them install into the same shadcn/ui setup you already use.",
+      },
+    ],
   },
   Frameworks: {
     title: `Best Frontend Frameworks & CSS Libraries (${YEAR})`,
@@ -186,6 +230,37 @@ export const HUBS: Record<Category, Hub> = {
     description: "Animation libraries, motion component kits and micro-interaction resources for React and the web — hand-picked and compared.",
     intro:
       "Good motion makes an interface feel responsive and alive. This list covers animation engines like Motion and GSAP, animated React component kits you can copy into a project, and resources for learning how motion should feel.",
+    guides: [
+      { title: "Best animation libraries for React", href: "/blog/best-react-animation-libraries-2026" },
+      { title: "View transitions and scroll animations in CSS", href: "/blog/view-transitions-scroll-animations-guide" },
+      { title: "Aceternity UI vs Magic UI", href: "/blog/aceternity-ui-vs-magic-ui" },
+      { title: "Framer Motion alternatives", href: "/alternatives/framer-motion" },
+      { title: "Motion Primitives alternatives", href: "/alternatives/motion-primitives" },
+    ],
+    howToChoose: [
+      "First check whether you need a library at all. Modern CSS handles a lot: transitions, keyframes, view transitions between pages and scroll-driven animations all run without JavaScript.",
+      "For React apps, Motion (formerly Framer Motion) is the default: layout animations, gestures and exit animations with a small API. For complex timelines and scroll sequences in any framework, GSAP is the stronger tool, and it's now completely free, plugins included.",
+      "If you'd rather not write animation code, animated component kits such as Magic UI, Motion Primitives, Animate UI and React Bits give you finished, animated components to copy in. They're built on Motion and Tailwind CSS, so they fit shadcn/ui projects.",
+      "For animation a designer makes in an editor, such as illustrated loaders, onboarding scenes or interactive characters, use Rive or Lottie and drop the file into your app.",
+    ],
+    compare: [
+      { slug: "framer-motion", bestFor: "React UI motion", price: "Free, MIT", stack: "React, JS, Vue" },
+      { slug: "gsap", bestFor: "Timelines and scroll", price: "Free, all plugins", stack: "Any framework" },
+      { slug: "magic-ui", bestFor: "Animated landing pages", price: "Free, open source", stack: "React + Tailwind" },
+      { slug: "motion-primitives", bestFor: "Subtle product motion", price: "Free, open source", stack: "React + Motion" },
+      { slug: "reactbits", bestFor: "Text and background effects", price: "Free, open source", stack: "React" },
+      { slug: "rive", bestFor: "Interactive designer-made animation", price: "Free plan + paid", stack: "Web, iOS, Android" },
+    ],
+    faqs: [
+      {
+        q: "What is the best animation library for React?",
+        a: "Motion (formerly Framer Motion) for most React interfaces: it's free, MIT-licensed and handles layout, gesture and exit animations. Use GSAP for complex scroll-driven timelines, and React Spring if you want physics-based motion.",
+      },
+      {
+        q: "Is GSAP free?",
+        a: "Yes. Since Webflow acquired GSAP, the whole toolset is free, including commercial use and the plugins that used to be paid, such as ScrollTrigger and SplitText.",
+      },
+    ],
   },
   Typography: {
     title: `Best Free Fonts & Typography Resources (${YEAR})`,
@@ -200,6 +275,36 @@ export const HUBS: Record<Category, Hub> = {
     description: "Free and paid icon libraries for UI design — SVG sets, React icon packages and huge icon search engines, compared in one list.",
     intro:
       "Icons carry meaning in a small space, so a consistent set matters. This list covers open-source SVG icon sets, React icon packages and large icon marketplaces. Some free icons need attribution — each entry notes where to check.",
+    guides: [
+      { title: "Best free icon libraries", href: "/blog/best-free-icon-libraries-2026" },
+      { title: "Noun Project and Flaticon alternatives", href: "/blog/noun-project-flaticon-alternatives" },
+      { title: "Lucide alternatives", href: "/alternatives/lucide" },
+      { title: "Font Awesome alternatives", href: "/alternatives/font-awesome" },
+    ],
+    howToChoose: [
+      "For product UI, pick one open-source icon library and stick to it, so stroke width and corner radius match everywhere. Lucide is the default in shadcn/ui projects; Tabler Icons has the same feel with far more icons; Iconoir and Remix Icon are good if you want a filled version of each icon too.",
+      "Check the licence before you ship. Open-source sets under MIT or ISC need no credit. Marketplaces such as Flaticon, The Noun Project and Icons8 usually require attribution on free downloads, and a paid plan removes it.",
+      "For company logos, use a brand-icon set such as Simple Icons, svgl or theSVG rather than a general icon library: they keep official shapes and colours.",
+      "In React, import icons as components from the library's own package so unused icons are dropped from your bundle, or use React Icons to mix several sets.",
+    ],
+    compare: [
+      { slug: "lucide", bestFor: "shadcn/ui and product UI", price: "Free, ISC", stack: "SVG, React, Vue, Svelte" },
+      { slug: "tabler-icons", bestFor: "Largest free stroke set", price: "Free, MIT", stack: "SVG, React, Vue, Figma" },
+      { slug: "iconoir", bestFor: "Clean minimal UI", price: "Free, MIT", stack: "SVG, React, Vue, Flutter" },
+      { slug: "remix-icon", bestFor: "Line + fill pairs", price: "Free, own licence", stack: "SVG, icon font" },
+      { slug: "simple-icons", bestFor: "Brand logos", price: "Free, CC0", stack: "SVG" },
+      { slug: "flaticon", bestFor: "Illustrative icons", price: "Free with credit, paid", stack: "SVG, PNG" },
+    ],
+    faqs: [
+      {
+        q: "What is the best free icon library?",
+        a: "For interface design, Lucide or Tabler Icons. Both are open source, free for commercial use with no attribution, and ship as React components. Tabler has more icons; Lucide is the default in shadcn/ui.",
+      },
+      {
+        q: "Do free icons need attribution?",
+        a: "Open-source libraries like Lucide, Tabler Icons and Iconoir don't. Free downloads from marketplaces such as Flaticon and The Noun Project usually do, unless you pay for a plan.",
+      },
+    ],
   },
   Graphics: {
     title: `Free Illustrations, Gradients & Design Graphics (${YEAR})`,
