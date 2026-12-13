@@ -273,7 +273,7 @@ export default async function Page({ params }: Props) {
         )}
         {seo?.learn && seo.learn.length > 0 && (
           <section id="learn" className="mt-10 scroll-mt-20">
-            <h2 className="mb-3 text-fg-3">Learn {seo.name ?? r.title} free</h2>
+            <h2 className="mb-3 text-fg-3">{seo.learnTitle ?? `Learn ${seo.name ?? r.title} free`}</h2>
             <ol className="max-w-[62ch] list-decimal space-y-2 pl-5 text-[15px] leading-[1.75] text-fg-2">
               {seo.learn.map((t) => (
                 <li key={t}>{t}</li>

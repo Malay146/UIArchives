@@ -114,4 +114,87 @@ export const skills: Skill[] = [
     ],
     license: "MIT",
   },
+  {
+    id: "ui-ux-pro-max",
+    name: "UI UX Pro Max",
+    author: { name: "Next Level Builder", handle: "nextlevelbuilder" },
+    repo: "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    install: "/plugin install ui-ux-pro-max@ui-ux-pro-max-skill",
+    description:
+      "A searchable design knowledge base for coding agents: 194 reasoning rules that turn a product type into a full design system, with 194 industry colour palettes, 74 font pairings and stack-specific guidance for 22 frameworks, from React and shadcn/ui to SwiftUI and Flutter.",
+    topics: ["Design Systems", "Color", "Typography", "Layout"],
+    agents: ["Claude Code", "Cursor", "Codex", "Windsurf", "GitHub Copilot"],
+    skills: [
+      { name: "ui-ux-pro-max", summary: "Generates a design system (style, palette, type pairing, layout pattern) from a description such as \"a fintech dashboard\", then applies it in your stack." },
+    ],
+    license: "MIT",
+    added: "2026-12-13",
+  },
+  {
+    id: "impeccable",
+    name: "Impeccable",
+    author: { name: "Paul Bakaus", handle: "pbakaus" },
+    repo: "https://github.com/pbakaus/impeccable",
+    install: "npx impeccable install",
+    description:
+      "A design vocabulary for coding agents: 24 commands that each load a playbook for one move, such as bolder, quieter, typeset or polish, plus a scored critique, a technical audit and a deterministic detector that flags common AI-design tells before you ship.",
+    topics: ["Design Review", "Polish", "Accessibility", "Typography"],
+    agents: ["Claude Code", "Cursor", "Codex", "GitHub Copilot"],
+    skills: [
+      { name: "steer", summary: "bolder, quieter, distill, colorize, typeset, layout, animate, delight and overdrive change one quality of a design." },
+      { name: "critique / audit", summary: "A scored UX review and a technical report on accessibility, performance, theming and responsiveness." },
+      { name: "polish / harden", summary: "A final pass before shipping, and a pass over errors, overflow, i18n and edge cases." },
+      { name: "live", summary: "Pick an element in the running app and cycle through variants in place." },
+      { name: "init / document", summary: "Writes PRODUCT.md and DESIGN.md so later commands know the product and its system." },
+      { name: "detect", summary: "CLI scanner for source files or a rendered URL that flags AI-slop patterns with no model call." },
+    ],
+    license: "Apache-2.0",
+    added: "2026-12-13",
+  },
+  {
+    id: "anthropic-frontend-design",
+    name: "Anthropic — Frontend Design",
+    author: { name: "Anthropic", handle: "anthropics" },
+    repo: "https://github.com/anthropics/skills",
+    install: "npx skills add anthropics/skills --skill frontend-design",
+    description:
+      "Anthropic's official skill for distinctive visual design when an agent builds new UI or reshapes an existing one: it sets an aesthetic direction from the product and audience, chooses typography on purpose and steers away from the defaults that make generated pages look templated.",
+    topics: ["Typography", "Layout", "Color"],
+    agents: ["Claude Code", "Cursor", "Codex"],
+    skills: [
+      { name: "frontend-design", summary: "Aesthetic direction, typography and layout choices for new or reworked interfaces that don't read as templated defaults." },
+    ],
+    added: "2026-12-13",
+  },
+  {
+    id: "vercel-web-design-guidelines",
+    name: "Vercel — Web Design Guidelines",
+    author: { name: "Vercel", handle: "vercel-labs" },
+    repo: "https://github.com/vercel-labs/agent-skills",
+    install: "npx skills add vercel-labs/agent-skills --skill web-design-guidelines",
+    description:
+      "Vercel's interface-quality review skill: it fetches the latest Web Interface Guidelines and checks your files against every rule, including accessibility, forms, focus states, motion, typography and performance, then reports each finding as file:line so the agent can fix it.",
+    topics: ["Design Review", "Accessibility", "Performance"],
+    agents: ["Claude Code", "Cursor", "Codex"],
+    skills: [
+      { name: "web-design-guidelines", summary: "Reviews UI code against the Web Interface Guidelines and lists findings by file and line." },
+    ],
+    added: "2026-12-13",
+  },
+  {
+    id: "interface-design",
+    name: "Interface Design",
+    author: { name: "Oyindamola Akinleye", handle: "Dammyjay93" },
+    repo: "https://github.com/Dammyjay93/interface-design",
+    install: "npx skills add https://github.com/dammyjay93/interface-design --skill interface-design",
+    description:
+      "A design-engineering skill that keeps an interface consistent across sessions: it sets a design direction for the project and saves the decisions (spacing, type, colour and component rules) to .interface-design/system.md, which every later session reads before building.",
+    topics: ["Design Systems", "Consistency", "Components"],
+    agents: ["Claude Code", "Codex"],
+    skills: [
+      { name: "interface-design", summary: "Establishes a design direction, records it in system.md and holds later work to it." },
+    ],
+    license: "MIT",
+    added: "2026-12-13",
+  },
 ];

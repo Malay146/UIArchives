@@ -9,9 +9,9 @@ import { ArchiveShell } from "@/components/site/archive-shell";
 import { AppIcons } from "@/components/sections/app-icons";
 
 export const metadata: Metadata = {
-  title: "App Icon Inspiration — iOS & macOS app icons",
+  title: { absolute: "iOS App Icons Gallery: Best iPhone & Mac App Icon Designs" },
   description:
-    "A curated gallery of iOS and macOS app icons with distinctive marks: glass, gradient, flat and 3D styles. Filter by style for app icon design inspiration.",
+    "A hand-picked gallery of the best iOS and macOS app icons — glass, gradient, flat and 3D — on Apple's real corner shape. Filter by style for app icon design inspiration.",
   alternates: { canonical: "/app-icons" },
   openGraph: { url: "/app-icons", title: "App icon inspiration — UIArchives" },
 };
@@ -32,8 +32,8 @@ export default async function Page() {
       <main>
         <ArchiveShell active="app-icons">
           <SectionIntro
-            title="App Icons"
-            blurb="Logomarks from iOS and macOS, shown on Apple's own corner curve. Filter by style to find a direction."
+            title="iOS app icons"
+            blurb="The best iPhone and Mac app icons, shown on Apple's own corner curve. Filter by style to find a direction for your app icon design."
             facts={[
               { label: "Icons", value: appIcons.length },
               { label: "Platforms", value: "iOS · macOS" },

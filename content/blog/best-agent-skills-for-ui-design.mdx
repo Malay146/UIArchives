@@ -1,8 +1,9 @@
 ---
-title: "The 7 Best Agent Skills for UI Design in 2026"
+title: "Best Agent Skills for UI Design in 2026: Claude Code & Codex"
 description: "The best agent skills for UI design in 2026, compared: what each does, how to install it, and which to combine for builds, polish, motion and review."
 excerpt: "We read every SKILL.md so you don't have to. Seven design skills that measurably change what your coding agent builds, and how to combine them."
 date: "2026-11-11"
+updated: "2026-12-13"
 category: "Tools"
 tags: ["Agent Skills", "Claude Code", "Cursor", "Codex", "Frontend Design", "AI"]
 coverImage: "/blogs/best-agent-skills-for-ui-design.png"
@@ -30,15 +31,15 @@ Why design skills matter: ask an agent for a page with no guidance and you get t
 
 | Skill | Best for | Stars* | Licence |
 | --- | --- | --- | --- |
-| frontend-design (Anthropic) | Taste on every new UI | ~194k (repo) | See repo |
-| Impeccable | Critique, polish, slop detection | ~109k | Apache-2.0 |
-| Taste Skill | Art direction from references | ~115k | MIT |
-| UI UX Pro Max | Design-system generation | ~149k | MIT |
-| Emil Kowalski's skills | Animation and interaction | ~57k | MIT |
-| web-design-guidelines (Vercel) | Pre-ship UI review | ~34k (repo) | See repo |
-| Interface Design | Consistency across sessions | ~6k | MIT |
+| [frontend-design (Anthropic)](/skills/anthropic-frontend-design) | Taste on every new UI | ~208k (repo) | See repo |
+| [Impeccable](/skills/impeccable) | Critique, polish, slop detection | ~126k | Apache-2.0 |
+| [Taste Skill](/resources/taste-skill) | Art direction from references | ~129k | MIT |
+| [UI UX Pro Max](/skills/ui-ux-pro-max) | Design-system generation | ~163k | MIT |
+| [Emil Kowalski's skills](/skills/emil-design-eng) | Animation and interaction | ~65k | MIT |
+| [web-design-guidelines (Vercel)](/skills/vercel-web-design-guidelines) | Pre-ship UI review | ~36k (repo) | See repo |
+| [Interface Design](/skills/interface-design) | Consistency across sessions | ~6k | MIT |
 
-\*GitHub stars as of November 13, 2026, rounded. Stars measure attention, not quality; read the notes below before choosing. Each skill's install command is in its section.
+\*GitHub stars as of December 13, 2026, rounded. Stars measure attention, not quality; read the notes below before choosing. Each skill's install command is in its section.
 
 ## 1. frontend-design (Anthropic)
 
@@ -107,7 +108,7 @@ Or, in Claude Code:
 
 **Best for:** generating a design system from a description.
 
-[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) is a searchable design knowledge base: **192 reasoning rules** and **80 UI styles**, with palettes, font pairings and patterns matched to product type and industry. Ask for "a fintech dashboard" and it proposes a coherent system instead of generic defaults.
+[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) is a searchable design knowledge base: **194 reasoning rules**, **194 colour palettes** and **74 font pairings**, matched to product type and industry, with guidance for 22 stacks from React and shadcn/ui to SwiftUI and Flutter. Ask for "a fintech dashboard" and it proposes a coherent system instead of generic defaults.
 
 It's the most "database-like" skill here. It's broad and fast, though less opinionated than frontend-design or Impeccable. It uses Python 3 under the hood.
 
@@ -200,7 +201,7 @@ Two rules of thumb:
 
 ## How we chose
 
-We started from what designers and engineers actually install, then read each skill's `SKILL.md` and repository to see what it changes in practice. Skills made the list if they: change output in a way you can see, are actively maintained (all had updates in the last few months), and do something the others don't. Star counts are from GitHub on November 13, 2026.
+We started from what designers and engineers actually install, then read each skill's `SKILL.md` and repository to see what it changes in practice. Skills made the list if they: change output in a way you can see, are actively maintained (all had updates in the last few months), and do something the others don't. Star counts are from GitHub on December 13, 2026.
 
 ## FAQ
 
@@ -209,6 +210,12 @@ We started from what designers and engineers actually install, then read each sk
 <FaqItem q="What is the best Claude Code skill for frontend design?">
 
 Anthropic's `frontend-design` is the best single starting point: it changes how the agent makes visual decisions on every new UI. Add Impeccable for refining existing interfaces.
+
+</FaqItem>
+
+<FaqItem q="What are the best Codex skills for UI design?">
+
+The same ones. Codex reads the open `SKILL.md` format, so `npx skills add` installs frontend-design, UI UX Pro Max, Interface Design and Vercel's web-design-guidelines for Codex too. Impeccable's installer also sets itself up for Codex; there you run it with `$impeccable` instead of a slash command.
 
 </FaqItem>
 

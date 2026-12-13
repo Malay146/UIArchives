@@ -146,7 +146,10 @@ export async function getSkills(): Promise<Skill[]> {
       added: iso(it.reviewed_at),
     };
   });
-  return uniqueBy([...skills, ...extra], (k) => [identityOf(k.repo)]).map((k) => ({
+  // One entry per repo, except monorepos where each `--skill <name>` install is its own entry
+  // (anthropics/skills holds both canvas-design and frontend-design).
+  const skillFlag = (install: string) => install.match(/--skill\s+"?([\w.-]+)/)?.[1]?.toLowerCase() ?? "";
+  return uniqueBy([...skills, ...extra], (k) => [`${identityOf(k.repo)}#${skillFlag(k.install)}`]).map((k) => ({
     ...k,
     // A pack never lists the same skill twice.
     skills: uniqueBy(k.skills, (x) => [norm(x.name)]),

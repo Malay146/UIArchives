@@ -30,6 +30,8 @@ export type ResourceSeo = {
   guide?: { title: string; href: string };
   /** A short free learning path, shown as numbered steps above the questions. */
   learn?: string[];
+  /** Heading for the learn steps; defaults to "Learn <name> free". */
+  learnTitle?: string;
   /** When the facts above were last checked (YYYY-MM-DD). */
   checked?: string;
 };
@@ -320,13 +322,42 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-11-28",
   },
   "react-icons": {
-    title: "React Icons: Popular Icon Packs as React Components",
+    title: "React Icons: How to Use react-icons (30+ Icon Sets)",
     description:
-      "React Icons bundles Font Awesome, Material Design, Heroicons and other icon packs as React components in one import. How it works and alternatives.",
+      "react-icons puts 30+ icon sets (Font Awesome, Material, Lucide, Heroicons, Tabler) in one free npm package. How to install, import and style icons in React.",
     whatIs:
-      "React Icons is an npm package that bundles many popular open-source icon packs — Font Awesome, Material Design, Heroicons, Feather and more — as React components. You import only the icons you use, so you can mix sets without installing each library separately.",
-    pricing: "Yes. React Icons is free and open source (MIT); each bundled icon set keeps its own licence.",
-    checked: "2026-11-28",
+      "React Icons (the react-icons npm package) bundles more than 30 open-source icon sets as React components: Font Awesome, Material Design, Heroicons, Lucide, Tabler, Phosphor, Bootstrap Icons and more, about 48,000 icons in all. You import each icon from its set's subfolder, so only the icons you use end up in your bundle.",
+    priceShort: "Free, MIT · each set keeps its licence",
+    pricing:
+      "Yes. React Icons is free and open source under the MIT licence, and you can use it in commercial projects. Each bundled icon set keeps its own licence (most are MIT, Apache-2.0 or CC BY), so check the set you use if you need attribution rules.",
+    bestFor:
+      "React developers who want icons from several sets in one install, or who need a specific set (Font Awesome, Material, Heroicons) without adding its own package.",
+    learnTitle: "How to use React Icons",
+    learn: [
+      "Install it: npm install react-icons (or yarn add react-icons / pnpm add react-icons).",
+      "Import an icon from its set's folder, for example import { FaBeer } from \"react-icons/fa\" for Font Awesome or import { MdHome } from \"react-icons/md\" for Material Design, then render <FaBeer />.",
+      "Style it like text: icons are 1em and take the current colour, so set size and color props, a className, or wrap a section in <IconContext.Provider value={{ size: \"1.25em\" }}> to set defaults.",
+    ],
+    faqs: [
+      {
+        q: "How do I use icons in React?",
+        a: "Install react-icons, import the icon you need from its set's subfolder (for example import { FiSearch } from \"react-icons/fi\" for Feather) and render it as a component: <FiSearch />. Pass size, color or className as props to style it.",
+      },
+      {
+        q: "Which icon sets does react-icons include?",
+        a: "Over 30, including Font Awesome 5 and 6, Material Design, Heroicons 1 and 2, Lucide, Feather, Tabler Icons, Phosphor, Bootstrap Icons, Remix Icon, Ionicons, Ant Design Icons, Simple Icons (brand logos) and VS Code Codicons. The full list with prefixes is on react-icons.github.io.",
+      },
+      {
+        q: "react-icons vs lucide-react: which should I use?",
+        a: "Use lucide-react if you only need Lucide, which is the default icon set in shadcn/ui projects: it is the official package and gets new icons first. Use react-icons when you want to mix sets, or need one that has no React package of its own.",
+      },
+      {
+        q: "Does react-icons make my bundle bigger?",
+        a: "Not much if you use named imports from a set's subfolder: modern bundlers keep only the icons you import. Avoid importing whole sets or building icon names dynamically, which pulls in every icon in the set.",
+      },
+    ],
+    alternatives: ["lucide", "tabler-icons", "iconoir", "remix-icon"],
+    checked: "2026-12-13",
   },
   "tympanus-codrops": {
     title: "Codrops (Tympanus): Free Creative Web Tutorials & Demos",
@@ -470,10 +501,34 @@ const CURATED: Record<string, ResourceSeo> = {
     checked: "2026-12-07",
   },
   lucide: {
-    title: "Lucide Icons: Open-Source SVG Icon Library & Alternatives",
+    title: "Lucide Icons: 2,100+ Free SVG Icons & How to Use Them",
     description:
-      "Lucide is an open-source icon library, a community fork of Feather Icons, with consistent SVG icons for web apps. How it works and alternatives.",
-    checked: "2026-12-07",
+      "Lucide is a free, open-source library of 2,100+ consistent SVG icons and the default in shadcn/ui. How to use lucide-react, the licence, and alternatives.",
+    whatIs:
+      "Lucide is an open-source icon library of more than 2,100 SVG icons drawn on a 24-pixel grid with a consistent 2-pixel stroke. It started as a community fork of Feather Icons and ships official packages for React, Vue, Svelte, Angular and plain JavaScript. It's the default icon set in shadcn/ui.",
+    priceShort: "Free, ISC licence",
+    pricing:
+      "Yes. Lucide is free and open source under the ISC licence, a permissive licence like MIT. You can use the icons in commercial products without attribution.",
+    bestFor:
+      "Product interfaces and shadcn/ui projects that need one consistent, lightweight stroke icon set.",
+    learnTitle: "How to use Lucide icons",
+    learn: [
+      "Install the package for your framework, for React: npm install lucide-react.",
+      "Import icons by name and render them: import { Camera } from \"lucide-react\", then <Camera />. Only the icons you import are bundled.",
+      "Adjust them with props: size, color and strokeWidth, or a className. Find icon names by searching lucide.dev/icons.",
+    ],
+    faqs: [
+      {
+        q: "Is Lucide the same as Feather Icons?",
+        a: "Lucide started as a community fork of Feather Icons when Feather slowed down, and keeps the same clean stroke style. It has since grown to more than 2,100 icons and is actively maintained, while Feather has about 290.",
+      },
+      {
+        q: "Lucide vs Heroicons vs Tabler Icons?",
+        a: "All three are free stroke icon sets. Lucide is the default in shadcn/ui and covers most UI needs. Heroicons, by the Tailwind CSS team, is smaller and comes in outline and solid styles. Tabler Icons has the largest free set, with more than 5,000 icons in the same style.",
+      },
+    ],
+    alternatives: ["tabler-icons", "iconoir", "remix-icon", "react-icons"],
+    checked: "2026-12-13",
   },
   awwwards: {
     title: "Awwwards: Best Website Designs & Inspiration Alternatives",
