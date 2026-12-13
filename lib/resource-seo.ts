@@ -328,11 +328,36 @@ export const HUBS: Record<Category, Hub> = {
       "These tools help you build, debug and ship interfaces: performance profilers, site-wide audits, generators and editors that save hours on frontend work.",
   },
   Inspiration: {
-    title: `Best UI Design Inspiration Websites (${YEAR})`,
-    h1: `Best UI design inspiration websites in ${YEAR}`,
-    description: "Galleries and showcases of the best websites, apps and interfaces — where designers go for UI inspiration, hand-picked in one list.",
+    title: `Best Website & UI Design Inspiration Sites (${YEAR})`,
+    h1: `Best website and UI design inspiration sites in ${YEAR}`,
+    description: "The best websites for web and UI design inspiration: award galleries, app screen libraries, landing page and hero galleries, and motion details, hand-picked.",
     intro:
-      "When you're stuck on a layout, looking at great work helps. These galleries collect real websites, app screens, landing pages and interaction details worth studying.",
+      "When you're stuck on a layout, looking at great work helps. These galleries collect real websites, app screens, landing pages and interaction details worth studying, each one opened and checked by hand.",
+    guides: [
+      { title: "Why AI-generated websites look the same", href: "/blog/why-ai-generated-websites-look-the-same" },
+      { title: "UI design details and interactions", href: "/designs" },
+    ],
+    howToChoose: [
+      "Pick the gallery by the job in front of you. For a whole website's direction, browse award galleries such as Awwwards, or curated collections like Minimal Gallery that show complete sites.",
+      "For one part of a page, go narrower. Supahero collects hero sections, CTA Gallery collects calls to action and StackSorted sorts real sites by element, so you can compare twenty pricing sections side by side instead of scrolling for one.",
+      "For apps, use a screen library. Mobbin has searchable screenshots and flows from real mobile and web apps, which is more useful than concept shots when you're designing onboarding, settings or checkout.",
+      "For motion and small details, look at 60fps and Design Spells: they show how an interaction moves, which a static screenshot can't.",
+      "Use concept-heavy communities like Dribbble for visual ideas, but check them against shipped products before you copy a pattern.",
+    ],
+    faqs: [
+      {
+        q: "What is the best website for UI design inspiration?",
+        a: "It depends on what you're designing. Awwwards for standout websites, Mobbin for real app screens and flows, Minimal Gallery for clean, minimal sites, and Supahero or CTA Gallery when you need one specific section such as a hero or call to action.",
+      },
+      {
+        q: "Where can I find landing page inspiration?",
+        a: "Supahero shows hero sections, CTA Gallery shows calls to action and StackSorted sorts real websites by element. For complete landing pages, browse Awwwards and Minimal Gallery.",
+      },
+      {
+        q: "Where can I find mobile app design inspiration?",
+        a: "Mobbin is the largest searchable library of real mobile and web app screens and user flows. For app animation and interaction, 60fps and Design Spells collect motion details.",
+      },
+    ],
   },
   Learning: {
     title: `Best Places to Learn UI Design & Frontend (${YEAR})`,

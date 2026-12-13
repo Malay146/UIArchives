@@ -35,7 +35,39 @@ export default async function Page({ params }: Props) {
     .slice(0, 8)
     .map((x) => ({ name: x.item.name, path: itemPath.skills(x.slug), meta: `${x.item.skills.length} skills · ${x.item.author.name}` }));
 
+  // Questions answered from the entry itself, so every claim matches the page.
+  const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] ?? "");
+  const faqs = [
+    {
+      q: `How do I install ${s.name}?`,
+      a: s.install.startsWith("/")
+        ? `In Claude Code, run ${s.install}. The repository at ${s.repo.replace(/^https:\/\//, "")} lists other ways to install it for other agents.`
+        : s.install.startsWith("git clone")
+        ? `Clone the repository and copy the skill folder into Claude Code's skills directory: ${s.install}. Start a new Claude Code session and the skill is available.`
+        : s.install.startsWith("npx skills")
+          ? `Run ${s.install} in your project's terminal. The skills CLI detects the coding agents you use and installs the skill where each one looks for it.`
+          : `Run ${s.install} in your project's terminal. It sets the skill up for the coding agents it finds.`,
+    },
+    ...(s.license
+      ? [{ q: `Is ${s.name} free?`, a: `Yes. It's free and open source under the ${s.license} licence, so you can use it in personal and commercial work.` }]
+      : []),
+    ...(s.agents.length
+      ? [{
+          q: `Which coding agents does ${s.name} work with?`,
+          a: `It's written for ${list(s.agents)}. Skills use the open SKILL.md format, so most also work in other agents that support skills.`,
+        }]
+      : []),
+    ...(s.skills.length > 1
+      ? [{ q: `What does ${s.name} include?`, a: `It includes ${list(s.skills.map((k) => k.name))}. Each is described below.` }]
+      : []),
+  ];
+
   const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    },
     {
       "@context": "https://schema.org",
       "@type": "SoftwareSourceCode",
@@ -98,6 +130,17 @@ export default async function Page({ params }: Props) {
             </ul>
           </section>
         )}
+        <section id="faq" className="mt-10 scroll-mt-20">
+          <h2 className="mb-3 text-fg-3">Questions</h2>
+          <div className="border-t">
+            {faqs.map((f) => (
+              <div key={f.q} className="border-b py-4">
+                <h3 className="font-medium text-fg">{f.q}</h3>
+                <p className="mt-1.5 max-w-[62ch] text-[15px] leading-[1.75] text-fg-2 text-pretty">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </ItemPage>
     </>
   );

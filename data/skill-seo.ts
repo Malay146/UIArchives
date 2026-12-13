@@ -48,6 +48,26 @@ const SKILL_SEO: Record<string, { title?: string; description?: string }> = {
     description:
       "The Interface Design skill saves your spacing, type, colour and component rules to system.md so Claude Code and Codex stay consistent across sessions. How to install.",
   },
+  "anti-slop": {
+    title: "antislop Skill: Stop AI Slop in UI, Copy and Code",
+    description:
+      "antislop is a free rulebook skill that stops coding agents producing generic AI-looking UI, copy and code comments. Its 7 skills and how to install them.",
+  },
+  "apple-design-skill": {
+    title: "Apple Design Skill: HIG Review for Claude Code & Codex",
+    description:
+      "An agent skill that reviews your UI against Apple's Human Interface Guidelines, for SwiftUI, Flutter, React Native, Tauri and Electron. Free; install command inside.",
+  },
+  "logo-design-skill": {
+    title: "Logo Design Skill for Claude Code: Brief to SVG Logo",
+    description:
+      "A free agent skill that designs logos like an identity designer: brief, 3 SVG concepts, 16 px and one-colour tests, then a full brand kit. How to install it.",
+  },
+  "nothing-design-skill": {
+    title: "Nothing Design Skill for Claude Code (Nothing UI Style)",
+    description:
+      "Generate UI in Nothing's monochrome, typographic style with this free Claude Code skill: Space Grotesk and Doto type, dot-matrix motifs, HTML, SwiftUI or React output.",
+  },
   "liquid-glass-widgets": {
     title: "liquid_glass_widgets: Flutter Liquid Glass UI Kit",
     description:
