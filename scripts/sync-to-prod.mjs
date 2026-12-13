@@ -64,10 +64,12 @@ console.log(`${local.filter(needsRow).length} approved item(s) to sync; checking
 
 // Hundreds of HEAD checks against the live site: one dropped connection
 // shouldn't abort the whole sync, so retry a few times with a short backoff.
+// Each try gives up after 15 s: a request with no timeout can hang forever
+// and stall the whole sync (it once sat for 30+ minutes on one check).
 async function fetchRetry(url, init, tries = 4) {
   for (let i = 1; ; i++) {
     try {
-      return await fetch(url, init);
+      return await fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
     } catch (err) {
       if (i >= tries) throw err;
       await new Promise((r) => setTimeout(r, 500 * i));
@@ -79,15 +81,34 @@ const tmp = mkdtempSync(join(tmpdir(), "uia-media-"));
 const COLS = ["id", "section", "status", "source", "origin", "data", "dedupe_key", "submitter_name", "submitter_email", "review_note", "created_at", "reviewed_at"];
 let synced = 0;
 
+const mediaKeys = (row) => [...new Set([...row.data.matchAll(/\/media\/([^"\\\s]+)/g)].map((m) => m[1]))];
+
+// Check every media file on the live site first, 16 at a time. Each request
+// costs about a second of network round trip, so checking 700+ files one by
+// one took half an hour and looked like a hang.
+const allKeys = [...new Set(todo.flatMap(mediaKeys))];
+const liveKeys = new Set();
+let checked = 0;
+async function checkWorker(queue) {
+  for (let key = queue.pop(); key !== undefined; key = queue.pop()) {
+    // A check that keeps failing counts as missing, so the file is re-uploaded.
+    const live = await fetchRetry(`${SITE}/media/${key}`, { method: "HEAD" }).catch(() => null);
+    if (live?.ok) liveKeys.add(key);
+    if (++checked % 100 === 0) console.log(`  checked ${checked}/${allKeys.length} media files`);
+  }
+}
+const queue = [...allKeys];
+await Promise.all(Array.from({ length: 16 }, () => checkWorker(queue)));
+console.log(`${allKeys.length - liveKeys.size} of ${allKeys.length} media file(s) missing on the live site.`);
+
 for (const row of todo) {
-  const keys = [...new Set([...row.data.matchAll(/\/media\/([^"\\\s]+)/g)].map((m) => m[1]))];
+  const keys = mediaKeys(row);
   const label = `${row.section} ${JSON.parse(row.data).title ?? row.id}`;
   let mediaOk = true;
 
   for (const key of keys) {
-    const live = await fetchRetry(`${SITE}/media/${key}`, { method: "HEAD" });
-    if (live.ok) continue;
-    const res = await fetch(`${LOCAL}/media/${key}`);
+    if (liveKeys.has(key)) continue;
+    const res = await fetchRetry(`${LOCAL}/media/${key}`, {}, 2);
     if (!res.ok) { console.error(`  ✗ ${label}: local media missing (${key})`); mediaOk = false; break; }
     const type = (res.headers.get("content-type") ?? "application/octet-stream").split(";")[0];
     const file = join(tmp, key.replaceAll("/", "_"));
