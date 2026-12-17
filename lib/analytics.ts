@@ -23,7 +23,10 @@ export type AnalyticsEvent =
   | "submission_sent"
   | "submission_failed"
   | "review_decision"
-  | "review_added";
+  | "review_added"
+  | "launch_plan_viewed" // a plan card picked in launch step 2
+  | "launch_checkout_opened" // sent to Dodo checkout for a Featured launch
+  | "sponsor_checkout_opened";
 
 /**
  * Calls made before PostHog starts (child effects run before the root

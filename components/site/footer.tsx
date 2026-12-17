@@ -14,8 +14,13 @@ export function Footer() {
             </span>
           </div>
           <BadgeMarquee />
+          <p className="flex gap-4 text-[13px] text-fg-3">
+            <Link href="/terms" className="hover:text-fg">Terms</Link>
+            <Link href="/privacy" className="hover:text-fg">Privacy</Link>
+            <Link href="/refunds" className="hover:text-fg">Refunds</Link>
+          </p>
         </div>
-        <div className="flex items-center gap-5">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href="/new" className="link hover:text-fg">
             New
           </Link>
@@ -25,8 +30,17 @@ export function Footer() {
           <Link href="/about" className="link hover:text-fg">
             About
           </Link>
-          <Link href="/submit/resources" className="link hover:text-fg">
-            Submit
+          <Link href="/launches/submit" className="link hover:text-fg">
+            Launch
+          </Link>
+          <Link href="/sponsor" className="link hover:text-fg">
+            Sponsor
+          </Link>
+          <Link href="/pricing" className="link hover:text-fg">
+            Pricing
+          </Link>
+          <Link href="/badge" className="link hover:text-fg">
+            Badge
           </Link>
         </div>
       </div>

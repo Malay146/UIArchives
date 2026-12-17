@@ -32,4 +32,13 @@ export default {
     }
     return app.fetch(req, env, ctx);
   },
+  /** Daily cron (cloudflare.config.ts): runs the badge check through its own route. */
+  async scheduled(_event: ScheduledController, env: { SESSION_SECRET?: string }, ctx: ExecutionContext) {
+    if (!env.SESSION_SECRET) return;
+    const req = new Request("https://uiarchives.com/api/cron/badges", {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.SESSION_SECRET}` },
+    });
+    ctx.waitUntil(Promise.resolve(app.fetch(req, env, ctx)).then((r) => r.text()));
+  },
 };

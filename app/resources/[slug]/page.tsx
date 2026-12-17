@@ -6,6 +6,11 @@ import { resourcesWithSlugs, findBySlug, itemPath, alsoInFor } from "@/lib/serve
 import { domainOf } from "@/lib/similar";
 import { ItemPage, tagList, externalButton } from "@/components/seo/item-page";
 import { Logo } from "@/components/directory/logo";
+import { VerifiedMark } from "@/components/badge/verified-mark";
+import { isVerified } from "@/lib/server/verified";
+import { BadgeEmbed } from "@/components/badge/badge-embed";
+import { SponsorSlot } from "@/components/sponsor/sponsor-slot";
+import { Glow, SPOTLIGHT, Spark } from "@/components/site/spotlight";
 import { JsonLd, abs, breadcrumbs, SITE_NAME } from "@/lib/seo";
 import {
   alternativesFor,
@@ -96,6 +101,7 @@ export default async function Page({ params }: Props) {
   const tags = tagsOf(r).filter((t) => !(cats as string[]).includes(t) && !/\d[\d,.]*k?\s*stars?$/i.test(t));
   const href = primaryHref(r);
   const path = itemPath.resources(slug);
+  const verified = await isVerified(path);
 
   const seo = curatedSeo(slug);
   const altList = alternativesFor(hit, all);
@@ -216,12 +222,22 @@ export default async function Page({ params }: Props) {
         section="resources"
         crumb={hub}
         title={r.title}
+        titleMark={verified ? <VerifiedMark className="size-[18px]" /> : undefined}
         subtitle={`${primary} · ${linkLabel(r)}`}
         visual={<Logo resource={r} className="size-10" />}
         lead={seo?.whatIs ?? r.description}
         answer={answer}
         glance={glance}
-        actions={externalButton(outboundHref(r), social ? `Follow on X` : `Visit ${linkLabel(r)}`)}
+        actions={
+          <>
+            {externalButton(outboundHref(r), social ? `Follow on X` : `Visit ${linkLabel(r)}`)}
+            {!social && (
+              <a href="#badge" className="press inline-flex h-8 items-center rounded-md px-3 text-fg-2 transition-colors hover:bg-hover hover:text-fg">
+                Made {r.title}? Get your badge
+              </a>
+            )}
+          </>
+        }
         media={
           snap ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -297,6 +313,23 @@ export default async function Page({ params }: Props) {
                 Last checked {new Date(`${seo.checked}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}.
               </p>
             )}
+          </section>
+        )}
+        <div className="mt-10">
+          <SponsorSlot spot="page" rotate={path} />
+        </div>
+        {!social && (
+          <section id="badge" className={`group mt-10 scroll-mt-20 p-5 sm:p-6 ${SPOTLIGHT}`}>
+            <Glow />
+            <h2 className="mb-2 flex items-center gap-2 font-medium text-[var(--tint)]">
+              <Spark className="size-4" />
+              Show you&apos;re featured on UIArchives
+            </h2>
+            <p className="mb-4 max-w-[62ch] text-[15px] leading-[1.75] text-fg-2 text-pretty">
+              Made {r.title}? Add this badge to your site&apos;s footer to show it&apos;s featured. It&apos;s optional, and your listing stays the same either way.{" "}
+              <a href="/badge" className="link hover:text-fg">About the badge</a>
+            </p>
+            <BadgeEmbed pageUrl={abs(path)} verify={{ path, verified }} />
           </section>
         )}
       </ItemPage>

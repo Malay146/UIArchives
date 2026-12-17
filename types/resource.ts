@@ -10,6 +10,8 @@ export interface UiCardData {
   metaDescription?: string;
   /** Approved entries: the day it was added (YYYY-MM-DD). Hand-curated entries have none. */
   added?: string;
+  /** The maker's site carries our badge, linking to this resource's page. Set where the page knows. */
+  verified?: boolean;
   links?: {
     website?: string;
     github?: string;

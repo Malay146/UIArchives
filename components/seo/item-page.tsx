@@ -23,6 +23,7 @@ export function ItemPage({
   glance,
   visual,
   actions,
+  titleMark,
   media,
   details,
   children,
@@ -42,6 +43,8 @@ export function ItemPage({
   /** Small mark beside the title (logo, avatar, icon). */
   visual?: React.ReactNode;
   actions?: React.ReactNode;
+  /** Small mark after the title, e.g. Verified. */
+  titleMark?: React.ReactNode;
   media?: React.ReactNode;
   details: DetailRow[];
   children?: React.ReactNode;
@@ -90,7 +93,10 @@ export function ItemPage({
             <header className="mt-8 flex items-start gap-4">
               {visual && <div className="flex shrink-0">{visual}</div>}
               <div className="min-w-0">
-                <h1 className="text-[22px] leading-tight font-medium tracking-[-0.02em] text-balance">{title}</h1>
+                <h1 className="text-[22px] leading-tight font-medium tracking-[-0.02em] text-balance">
+                  {title}
+                  {titleMark && <span className="ml-2 inline-flex align-middle">{titleMark}</span>}
+                </h1>
                 {subtitle && <p className="mt-1 text-fg-2">{subtitle}</p>}
               </div>
             </header>

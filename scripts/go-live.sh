@@ -51,9 +51,14 @@ ask SMTP_USER            "Gmail address to send from"
 ask SMTP_PASS            "Gmail app password (Google Account → Security → App passwords)"
 ask GITHUB_TOKEN         "GitHub token for higher API limits (optional)"
 ask TURNSTILE_SECRET_KEY "Cloudflare Turnstile secret (optional)"
+ask DODO_API_KEY              "Dodo Payments live API key, dodo_live_… (optional)"
+ask DODO_WEBHOOK_SECRET       "Dodo webhook signing secret, whsec_… (optional)"
+ask DODO_PRODUCT_FEATURED     "Dodo product id for Featured launch, pdt_… (optional)"
+ask DODO_PRODUCT_SPONSOR_HOME "Dodo product id for Spotlight sponsor, pdt_… (optional)"
+ask DODO_PRODUCT_SPONSOR_PAGE "Dodo product id for Page sponsor, pdt_… (optional)"
 
 # Deploy only the secrets the Worker declares (older keys may linger in the file).
-DECLARED="ADMIN_EMAIL SESSION_SECRET INGEST_TOKEN SMTP_USER SMTP_PASS GITHUB_TOKEN TURNSTILE_SECRET_KEY"
+DECLARED="ADMIN_EMAIL SESSION_SECRET INGEST_TOKEN SMTP_USER SMTP_PASS GITHUB_TOKEN TURNSTILE_SECRET_KEY DODO_API_KEY DODO_WEBHOOK_SECRET DODO_PRODUCT_FEATURED DODO_PRODUCT_SPONSOR_HOME DODO_PRODUCT_SPONSOR_PAGE"
 DEPLOY_SECRETS=$(mktemp)
 trap 'rm -f "$DEPLOY_SECRETS"' EXIT
 for k in $DECLARED; do printf '%s=%s\n' "$k" "$(get "$k")" >> "$DEPLOY_SECRETS"; done

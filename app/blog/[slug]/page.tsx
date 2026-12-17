@@ -11,6 +11,7 @@ import { BlogCover } from "@/components/blog/cover";
 import { toGenre } from "@/lib/journal-genres";
 import { mentionedIn } from "@/lib/server/whats-new";
 import { EntryList } from "@/components/collection/entry-list";
+import { SponsorSlot } from "@/components/sponsor/sponsor-slot";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://uiarchives.com";
 
@@ -323,6 +324,8 @@ export default async function PostPage({ params }: PostPageProps) {
           genre={toGenre(category)}
           className="mt-10 rounded-lg shadow-[0_0_0_1px_var(--line)]"
         />
+
+        <SponsorSlot spot="page" rotate={post.slug} className="mt-6" />
 
         <div className="mt-10">
           {Body ? <Body components={getMdxComponents()} /> : null}

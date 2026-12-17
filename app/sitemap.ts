@@ -14,6 +14,7 @@ import { alternativesPath, alternativesSlugs, categoryPath } from "@/lib/resourc
 import ALTERNATIVES from "@/data/alternatives";
 import { COLLECTIONS, MIN_ITEMS, collectionPath } from "@/lib/collections";
 import { whatsNew } from "@/lib/server/whats-new";
+import { publicLaunches } from "@/lib/server/launches";
 
 /**
  * Every indexable page: the sections, each archive item's own page, and the
@@ -34,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const latest = (await whatsNew(1))[0]?.entries[0]?.added;
+  const launches = await publicLaunches();
 
   return [
     { url: url("/") },
@@ -45,7 +47,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/app-icons") },
     { url: url("/skills") },
     { url: url("/blog"), ...(latestPost ? { lastModified: new Date(latestPost) } : {}) },
-    { url: url("/submit/resources") },
+    { url: url("/launches") },
+    ...launches.map((l) => ({ url: url(`/launches/${l.slug}`), lastModified: new Date(l.added) })),
+    { url: url("/launches/submit") },
+    { url: url("/pricing"), lastModified: new Date("2026-12-14") },
+    { url: url("/sponsor"), lastModified: new Date("2026-12-14") },
+    { url: url("/terms"), lastModified: new Date("2026-12-14") },
+    { url: url("/privacy"), lastModified: new Date("2026-12-14") },
+    { url: url("/refunds"), lastModified: new Date("2026-12-14") },
+    { url: url("/badge"), lastModified: new Date("2026-12-14") },
     { url: url("/about"), lastModified: new Date("2026-11-13") },
 
     ...posts.map((p) => ({ url: url(`/blog/${p.slug}`), lastModified: new Date(p.frontmatter.updated ?? p.frontmatter.date) })),

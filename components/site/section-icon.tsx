@@ -5,6 +5,7 @@ import { StackPlayColored24 } from "@/components/icons/glass/StackPlayColored24"
 import { ImageColored24 } from "@/components/icons/glass/ImageColored24";
 import { Grid2Colored24 } from "@/components/icons/glass/Grid2Colored24";
 import { MagicWandSparkleColored24 } from "@/components/icons/glass/MagicWandSparkleColored24";
+import { RocketColored24 } from "@/components/icons/glass/RocketColored24";
 import type { SectionSlug } from "@/lib/sections";
 
 /**
@@ -12,6 +13,7 @@ import type { SectionSlug } from "@/lib/sections";
  * back shape (two-stop gradient); the frosted front layer stays neutral.
  */
 const ICONS: Record<SectionSlug, { Icon: typeof BookOpenColored24; from: string; to: string }> = {
+  launches: { Icon: RocketColored24, from: "#FFA48F", to: "#F2471C" },
   resources: { Icon: BookOpenColored24, from: "#7AB8FF", to: "#1F6BFF" },
   designs: { Icon: StackPlayColored24, from: "#FF8FC0", to: "#E5307A" },
   "og-images": { Icon: ImageColored24, from: "#FFC271", to: "#FF7A1A" },

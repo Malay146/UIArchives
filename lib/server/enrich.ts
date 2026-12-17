@@ -285,7 +285,7 @@ export async function enrich(section: SectionKey, data: ItemData, id: string): P
     fill("pageDescription", m?.description);
   }
 
-  if (section === "resources" && d.url) Object.assign(d, await resourceMedia(d, id));
+  if ((section === "resources" || section === "launches") && d.url) Object.assign(d, await resourceMedia(d, id));
 
   if (section === "skills" && d.repo) {
     const r = await githubRepo(String(d.repo));

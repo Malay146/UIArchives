@@ -1,4 +1,5 @@
 import { approvedItems } from "./db";
+import { publicLaunches } from "./launches";
 import { identityOf, norm, uniqueBy } from "./dedupe";
 import { resources as staticResources } from "@/lib/resources";
 import { designClips, type DesignClip } from "@/data/collections/designs";
@@ -157,6 +158,6 @@ export async function getSkills(): Promise<Skill[]> {
 }
 
 export async function getSectionCounts(): Promise<Record<SectionKey, number>> {
-  const [r, m, o, ai, sk] = await Promise.all([getResources(), getDesigns(), getOgImages(), getAppIcons(), getSkills()]);
-  return { resources: r.length, designs: m.length, "og-images": o.length, "app-icons": ai.length, skills: sk.length };
+  const [r, m, o, ai, sk, l] = await Promise.all([getResources(), getDesigns(), getOgImages(), getAppIcons(), getSkills(), publicLaunches()]);
+  return { launches: l.length, resources: r.length, designs: m.length, "og-images": o.length, "app-icons": ai.length, skills: sk.length };
 }

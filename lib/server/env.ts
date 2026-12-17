@@ -14,6 +14,12 @@ export type Env = {
   SMTP_PASS?: string;
   GITHUB_TOKEN?: string;
   TURNSTILE_SECRET_KEY?: string;
+  /** Dodo Payments: API key (dodo_test_… or dodo_live_…), webhook secret (whsec_…) and product ids (pdt_…). */
+  DODO_API_KEY?: string;
+  DODO_WEBHOOK_SECRET?: string;
+  DODO_PRODUCT_FEATURED?: string;
+  DODO_PRODUCT_SPONSOR_HOME?: string;
+  DODO_PRODUCT_SPONSOR_PAGE?: string;
   /** Present only if Cloudflare Email Sending (Workers Paid) is enabled. */
   EMAIL?: { send(message: Record<string, unknown>): Promise<{ messageId: string }> };
 };

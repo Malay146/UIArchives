@@ -1,15 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { resourcesWithSlugs, itemPath, alsoInFor } from "@/lib/server/items";
+import { verifiedPaths } from "@/lib/server/verified";
 import { JsonLd, collectionPage } from "@/lib/seo";
 import { getResources } from "@/lib/server/published";
-import { CATEGORIES, categoriesOf } from "@/types/resource";
+import { CATEGORIES, categoriesOf, logoKey } from "@/types/resource";
 import { HUBS, categoryPath } from "@/lib/resource-seo";
 import { SectionIntro } from "@/components/collection/section-intro";
 import { ArchiveShell } from "@/components/site/archive-shell";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { Directory } from "@/components/directory/directory";
+import { SponsorSlot } from "@/components/sponsor/sponsor-slot";
 import { COLLECTIONS, MIN_ITEMS, collectionPath } from "@/lib/collections";
 
 export const metadata: Metadata = {
@@ -21,7 +23,9 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const cardData = await getResources();
+  const [base, withSlugs, verified] = await Promise.all([getResources(), resourcesWithSlugs(), verifiedPaths()]);
+  const slugByKey = new Map(withSlugs.map((x) => [logoKey(x.item), x.slug]));
+  const cardData = base.map((r) => (verified.has(itemPath.resources(slugByKey.get(logoKey(r)) ?? "")) ? { ...r, verified: true } : r));
   return (
     <>
       <JsonLd
@@ -34,7 +38,7 @@ export default async function Home() {
       />
       <Header />
       <main>
-        <ArchiveShell active="resources">
+        <ArchiveShell active="resources" sponsor={false}>
           <SectionIntro
             title="An archive for people who make interfaces."
             blurb="Resources, design videos, OG images, app icons and agent skills — the things designers and engineers reach for, kept in one quiet place. Every entry is chosen by hand."
@@ -42,14 +46,10 @@ export default async function Home() {
               { label: "Resources", value: cardData.length },
               { label: "Categories", value: CATEGORIES.length },
             ]}
-          >
-            <Link
-              href="/submit/resources"
-              className="press inline-flex h-8 items-center rounded-md bg-fg px-3 font-medium text-bg transition-opacity hover:opacity-85"
-            >
-              Suggest a resource
-            </Link>
-          </SectionIntro>
+          />
+          <div className="px-4 pt-6 pb-4 sm:px-6">
+            <SponsorSlot spot="home" className="max-w-[880px]" />
+          </div>
           <div id="index" className="scroll-mt-[var(--header-h)]">
             <Directory resources={cardData} alsoIn={await alsoInFor("resources")} />
           </div>

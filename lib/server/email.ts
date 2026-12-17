@@ -6,7 +6,7 @@ type Mail = { to: string; subject: string; text: string; html?: string; replyTo?
 const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /** Plain, readable HTML that matches the site: one column, black on white. */
-export function layout(title: string, paragraphs: string[], cta?: { href: string; label: string }) {
+export function layout(title: string, paragraphs: string[], cta?: { href: string; label: string }, badge?: { href: string; snippet: string }) {
   const body = paragraphs.map((p) => `<p style="margin:0 0 14px;color:#525252">${escape(p)}</p>`).join("");
   const button = cta
     ? `<p style="margin:24px 0 0"><a href="${cta.href}" style="display:inline-block;background:#0a0a0a;color:#fff;text-decoration:none;padding:9px 14px;border-radius:6px;font-weight:500">${escape(cta.label)}</a></p>`
@@ -14,7 +14,13 @@ export function layout(title: string, paragraphs: string[], cta?: { href: string
   return `<!doctype html><html><body style="margin:0;background:#fff">
 <div style="max-width:520px;margin:0 auto;padding:40px 24px;font:14px/1.6 -apple-system,BlinkMacSystemFont,'Geist',sans-serif;color:#0a0a0a">
 <p style="margin:0 0 28px;font-weight:500">UIArchives</p>
-<p style="margin:0 0 14px;font-weight:500">${escape(title)}</p>${body}${button}
+<p style="margin:0 0 14px;font-weight:500">${escape(title)}</p>${body}${button}${
+    badge
+      ? `<p style="margin:28px 0 8px;font-weight:500">Your badge</p>
+<p style="margin:0 0 10px;color:#525252">Paste this into your site's footer. It links to your page. <a href="${badge.href}" style="color:#0a0a0a">Light and dark versions here</a>.</p>
+<pre style="margin:0;padding:12px;background:#f5f5f5;border-radius:6px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;color:#0a0a0a">${escape(badge.snippet)}</pre>`
+      : ""
+  }
 <p style="margin:36px 0 0;color:#8a8a8a;font-size:12px">An archive for people who make interfaces · uiarchives.com</p>
 </div></body></html>`;
 }

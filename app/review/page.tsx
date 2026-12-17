@@ -7,6 +7,8 @@ import { headers } from "next/headers";
 import { PasskeySignIn } from "@/components/review/passkey-sign-in";
 import { maskedAdminEmail } from "@/lib/server/email-code";
 import { hasAnyPasskey } from "@/lib/server/passkeys";
+import { launchSummaries } from "@/lib/server/launches";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Review", robots: { index: false, follow: false } };
 
@@ -34,11 +36,19 @@ export default async function Page() {
     countByStatus(),
   ]);
 
+  // Launches carry their plan, day and payment into the queue.
+  const all = [...pending, ...approved, ...rejected];
+  const summaries = await launchSummaries(all.filter((i) => i.section === "launches").map((i) => i.id)).catch(() => ({}) as Record<string, string>);
+  const withLaunch = <T extends { id: string }>(list: T[]) => list.map((i) => (summaries[i.id] ? { ...i, launch: summaries[i.id] } : i));
+
   return (
     <>
       <Header />
       <main>
-        <ReviewBoard admin={admin} initial={{ pending, approved, rejected }} counts={counts} />
+        <p className="mx-auto max-w-[1920px] px-4 pt-6 text-fg-2 sm:px-6">
+          <Link href="/review/sponsors" className="link hover:text-fg">Sponsor bookings</Link>
+        </p>
+        <ReviewBoard admin={admin} initial={{ pending: withLaunch(pending), approved: withLaunch(approved), rejected: withLaunch(rejected) }} counts={counts} />
       </main>
     </>
   );

@@ -4,7 +4,12 @@ import { findsDuplicate, getItem, reviewItem } from "@/lib/server/db";
 import { storeRemote } from "@/lib/server/media";
 import { resourceMedia } from "@/lib/server/enrich";
 import { layout, sendMailLater } from "@/lib/server/email";
-import { SECTION_SCHEMAS, validate } from "@/lib/section-schemas";
+import { SECTION_SCHEMAS, dedupeKey, validate } from "@/lib/section-schemas";
+import { itemPath, resourcesWithSlugs } from "@/lib/server/items";
+import { getLaunchRow, updateLaunch } from "@/lib/server/launches";
+import { badgeSnippet } from "@/lib/badge";
+import { refund } from "@/lib/server/dodo";
+import { dayLabel } from "@/lib/launch-rules";
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
 
@@ -45,7 +50,7 @@ export async function POST(req: Request) {
       return fail(`This ${schema.noun} is already in the archive or another entry in the queue. Reject it instead.`, 409);
     }
     // Resources: make sure the logo and preview were fetched (older or hand-added entries).
-    if (item.section === "resources" && (!data.logo || !data.image)) {
+    if ((item.section === "resources" || item.section === "launches") && (!data.logo || !data.image)) {
       Object.assign(data, await resourceMedia(data, item.id).catch(() => ({})));
     }
     for (const k of ["image"]) {
@@ -58,20 +63,74 @@ export async function POST(req: Request) {
 
   const updated = await reviewItem(item.id, body.action === "approve" ? "approved" : "rejected", data, note);
 
+  // A rejected launch that was paid for is refunded in full, straight away.
+  const launch = item.section === "launches" ? await getLaunchRow(item.id) : null;
+  let refunded = false;
+  if (launch && body.action === "reject" && launch.payment_status === "paid" && launch.payment_id) {
+    try {
+      await refund(launch.payment_id, "Launch not approved");
+      await updateLaunch(item.id, { payment_status: "refunded" });
+      refunded = true;
+    } catch (e) {
+      console.error(e);
+      return Response.json({ ok: true, item: updated, warning: "Rejected, but the refund failed. Refund it in the Dodo dashboard." });
+    }
+  }
+
   // Email the submitter once, on the first decision — not again if it's changed later.
   if (item.submitter_email && item.status === "pending") {
     const title = String(data[schema.titleField] ?? "your submission");
     const name = item.submitter_name ?? "there";
-    if (body.action === "approve") {
+    if (launch && body.action === "approve") {
+      const href = `${env.SITE_URL}/launches/${launch.slug}`;
+      const manage = `${env.SITE_URL}/launches/plan/${item.id}?t=${launch.token}`;
+      const live = launch.plan !== "list" && launch.launch_date;
+      const when = live ? dayLabel(launch.launch_date!, { weekday: "long", month: "long", day: "numeric" }) : "";
+      sendMailLater({
+        to: item.submitter_email,
+        subject: live ? `${title} is approved — launching ${when}` : `${title} is live on UIArchives`,
+        text: `Hi ${name},\n\n“${title}” was approved.${live ? ` It launches on ${when} (UTC)${launch.plan === "featured" ? ", pinned first as Featured" : ""}.` : " Its page is live now."}${note ? `\n\nNote: ${note}` : ""}\n\nYour page: ${href}\n${live ? "" : `Want a launch day too? ${manage}\n`}\nYour badge (light and dark): ${href}#badge\nOr paste this into your site's footer:\n${badgeSnippet(href, "light")}\n\n— UIArchives`,
+        html: layout(`“${title}” is approved.`, [
+          live
+            ? `It launches on ${when} (UTC)${launch.plan === "featured" ? ", pinned first as Featured" : ""}. Your page is ready now.`
+            : "Its page is live now, with a followed link to your site. You can still book a launch day any time.",
+          ...(note ? [note] : []),
+        ], { href, label: "View your page" }, { href: `${href}#badge`, snippet: badgeSnippet(href, "light") }),
+      });
+    } else if (launch) {
+      sendMailLater({
+        to: item.submitter_email,
+        subject: `About your launch: “${title}”`,
+        text: `Hi ${name},\n\nThanks for launching “${title}”. After review, it isn't a fit for UIArchives right now.${note ? `\n\nWhy: ${note}` : ""}${refunded ? "\n\nYour payment has been refunded in full. It usually arrives in 5 to 10 business days." : ""}\n\n— UIArchives`,
+        html: layout(`Thanks for launching “${title}”.`, [
+          "After review, it isn't a fit for UIArchives right now.",
+          ...(note ? [`Why: ${note}`] : []),
+          ...(refunded ? ["Your payment has been refunded in full. It usually arrives in 5 to 10 business days."] : []),
+        ]),
+      });
+    } else if (body.action === "approve") {
+      // A website resource gets its own page, and the badge on it links back to that page.
+      const url = String(data.url ?? "");
+      const page =
+        schema.key === "resources" && data.category !== "Socials" && url
+          ? (await resourcesWithSlugs()).find((x) => x.item.links?.website && dedupeKey(x.item.links.website) === dedupeKey(url))
+          : undefined;
+      const href = page ? `${env.SITE_URL}${itemPath.resources(page.slug)}` : `${env.SITE_URL}${schema.key === "resources" ? "/" : `/${schema.key}`}`;
+      const badge = page
+        ? `Your badge (light and dark): ${href}#badge\nOr paste this into your site's footer:\n${badgeSnippet(href, "light")}\n\nOnce it's on your site, press "Verify my badge" on your page to get the blue Verified mark.`
+        : "";
       sendMailLater({
         to: item.submitter_email,
         subject: `“${title}” is now in UIArchives`,
-        text: `Hi ${name},\n\nGood news — “${title}” was approved and is now live in the ${schema.label} section.${note ? `\n\nNote: ${note}` : ""}\n\n${env.SITE_URL}${schema.key === "resources" ? "/" : `/${schema.key}`}\n\nThank you for contributing.\n— UIArchives`,
+        text: `Hi ${name},\n\nGood news — “${title}” was approved and is now live in the ${schema.label} section.${note ? `\n\nNote: ${note}` : ""}\n\n${href}${badge ? `\n\n${badge}` : ""}\n\nThank you for contributing.\n— UIArchives`,
         html: layout(`“${title}” is live.`, [
-          `Good news — your ${schema.noun} was approved and is now in the ${schema.label} section.`,
+          page
+            ? `Good news — your ${schema.noun} was approved and now has its own page on UIArchives.`
+            : `Good news — your ${schema.noun} was approved and is now in the ${schema.label} section.`,
           ...(note ? [note] : []),
+          ...(page ? ["Add the free “Featured on UIArchives” badge to your site, then press “Verify my badge” on your page to get the blue Verified mark."] : []),
           "Thank you for contributing.",
-        ], { href: `${env.SITE_URL}${schema.key === "resources" ? "/" : `/${schema.key}`}`, label: `View ${schema.label}` }),
+        ], { href, label: page ? "View your page" : `View ${schema.label}` }, page ? { href: `${href}#badge`, snippet: badgeSnippet(href, "light") } : undefined),
       });
     } else {
       sendMailLater({

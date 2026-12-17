@@ -6,6 +6,7 @@ import { putFile } from "@/lib/server/media";
 import { layout, sendMailLater } from "@/lib/server/email";
 import { SECTION_SCHEMAS, isSectionKey, validate } from "@/lib/section-schemas";
 import { captureServer } from "@/lib/server/analytics";
+import { createLaunch } from "@/lib/server/launches";
 
 const LIMIT_PER_HOUR = 5;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -26,7 +27,8 @@ export async function POST(req: Request) {
 
   const section = form.get("section");
   if (!isSectionKey(section)) return fail("Unknown section.");
-  if (section !== "resources") return fail("Only resources take submissions.");
+  // Resources are curated by hand; makers launch their products instead.
+  if (section !== "launches") return fail("Submissions now go to Launches: uiarchives.com/launches/submit");
   const schema = SECTION_SCHEMAS[section];
 
   const name = String(form.get("submitterName") ?? "").trim().slice(0, 80);
@@ -72,6 +74,7 @@ export async function POST(req: Request) {
   }
   const { data, errors } = validate(schema, input, { hasFile });
   if (errors.length) return fail(errors[0]);
+  if (String(data.tagline ?? "").length > 70) return fail("Keep the tagline to 70 characters.");
 
   // Store uploads, then fill blanks from official sources.
   const id = crypto.randomUUID().slice(0, 8);
@@ -81,29 +84,32 @@ export async function POST(req: Request) {
   const enriched = await enrich(section, data, id);
 
   const item = await createItem({ section, data: enriched, source: "submission", submitterName: name, submitterEmail: email });
-  if (!item) return fail(`This ${schema.noun} is already in the archive or under review.`, 409);
+  if (!item) return fail(`This ${schema.noun} is already on UIArchives or waiting for review.`, 409);
+  const launch = await createLaunch(item);
+  const next = `/launches/plan/${item.id}?t=${launch.token}`;
   await captureServer("submission_stored", { section, title: String(enriched[schema.titleField] ?? "") });
 
   const title = String(enriched[schema.titleField] ?? "your submission");
   sendMailLater(
     {
       to: email,
-      subject: `We got your ${schema.noun}: ${title}`,
-      text: `Hi ${name},\n\nThanks for sending “${title}” to UIArchives. Every submission is reviewed by hand — we'll email you as soon as it's been looked at.\n\n— UIArchives`,
+      subject: `${title} is in the launch queue`,
+      text: `Hi ${name},\n\nThanks for launching “${title}” on UIArchives. A person reviews every launch, and we'll email you once it's been looked at.\n\nChoose or change your launch day here (keep this link private):\n${env.SITE_URL}${next}\n\n— UIArchives`,
       html: layout(`Thanks, ${name}.`, [
-        `We received “${title}”. Every submission is reviewed by hand, and we'll email you as soon as it's been looked at.`,
-      ]),
+        `“${title}” is in the launch queue. A person reviews every launch, and we'll email you once it's been looked at.`,
+        "You can choose or change your launch day any time from the link below. Keep it private: it's your key to this launch.",
+      ], { href: `${env.SITE_URL}${next}`, label: "Manage your launch" }),
     },
     ...(env.ADMIN_EMAIL
       ? [{
           to: env.ADMIN_EMAIL,
           replyTo: email,
-          subject: `New ${schema.noun} to review: ${title}`,
+          subject: `New launch to review: ${title}`,
           text: `${name} <${email}> submitted “${title}”.\n\nReview: ${env.SITE_URL}/review`,
           html: layout(`New ${schema.noun} to review`, [`${name} submitted “${title}”.`], { href: `${env.SITE_URL}/review`, label: "Open review" }),
         }]
       : []),
   );
 
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, next });
 }

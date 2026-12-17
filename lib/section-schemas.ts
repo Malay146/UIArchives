@@ -14,7 +14,7 @@ import { OG_STYLES, OG_THEMES } from "@/data/collections/og-images";
 /** Automation and the daily curator only suggest skills with at least this many GitHub stars. */
 export const MIN_SKILL_STARS = 1000;
 
-export type SectionKey = "resources" | "designs" | "og-images" | "app-icons" | "skills";
+export type SectionKey = "launches" | "resources" | "designs" | "og-images" | "app-icons" | "skills";
 
 export type FieldType = "text" | "url" | "textarea" | "select" | "multiselect" | "tags" | "file";
 
@@ -47,6 +47,23 @@ export type SectionSchema = {
 };
 
 export const SECTION_SCHEMAS: Record<SectionKey, SectionSchema> = {
+  launches: {
+    key: "launches",
+    label: "Launches",
+    noun: "product",
+    intro: "Your own product: a tool, library, kit, template or app for people who make interfaces.",
+    dedupeField: "url",
+    titleField: "title",
+    fields: [
+      { key: "title", label: "Product name", type: "text", required: true, placeholder: "e.g. Radix UI" },
+      { key: "url", label: "Website", type: "url", required: true, placeholder: "https://" },
+      { key: "tagline", label: "Tagline", type: "text", required: true, placeholder: "What it is, in one line", hint: "Up to 70 characters" },
+      { key: "category", label: "Category", type: "select", required: true, options: CATEGORIES.filter((c) => c !== "Socials") },
+      { key: "description", label: "Description", type: "textarea", required: true, placeholder: "What it does and who it's for, in two or three sentences." },
+      { key: "tags", label: "Tags", type: "tags", hint: "Comma separated, e.g. React, Open Source" },
+      { key: "maker", label: "Your X handle", type: "text", placeholder: "@handle", hint: "Optional, shown as the maker" },
+    ],
+  },
   resources: {
     key: "resources",
     label: "Resources",
@@ -135,7 +152,7 @@ export const SECTION_SCHEMAS: Record<SectionKey, SectionSchema> = {
   },
 };
 
-export const SECTION_ORDER: SectionKey[] = ["resources", "designs", "og-images", "app-icons", "skills"];
+export const SECTION_ORDER: SectionKey[] = ["launches", "resources", "designs", "og-images", "app-icons", "skills"];
 
 export const isSectionKey = (v: unknown): v is SectionKey =>
   typeof v === "string" && v in SECTION_SCHEMAS;

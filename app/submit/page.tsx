@@ -1,6 +1,6 @@
 import { permanentRedirect } from "next/navigation";
 
-/** Only resources take public submissions now. */
+/** Public submissions are launches now. */
 export default function Page() {
-  permanentRedirect("/submit/resources");
+  permanentRedirect("/launches/submit");
 }

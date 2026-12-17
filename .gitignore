@@ -48,3 +48,4 @@ next-env.d.ts
 .dev.vars.*
 .cloudflare-secrets
 seo-ctr/
+backups/

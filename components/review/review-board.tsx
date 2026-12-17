@@ -25,6 +25,8 @@ type Item = {
   submitter_email: string | null;
   review_note: string | null;
   created_at: number;
+  /** Launches only: plan, day, payment and badge in one line. */
+  launch?: string;
 };
 type Status = Item["status"];
 
@@ -37,10 +39,40 @@ const ago = (t: number) => {
 };
 
 /** Section filter order; a section shows once someone has submitted to it. */
-const SECTION_ORDER: SectionKey[] = ["app-icons", "resources", "designs", "og-images", "skills"];
+const SECTION_ORDER: SectionKey[] = ["launches", "app-icons", "resources", "designs", "og-images", "skills"];
 
 const titleOf = (it: Item) => String(it.data[SECTION_SCHEMAS[it.section].titleField] ?? "Untitled");
 const linkOf = (it: Item) => String(it.data[SECTION_SCHEMAS[it.section].dedupeField] ?? "");
+
+/** Mail providers anyone can sign up to: their domain says nothing about the site. */
+const FREE_MAIL = /^(gmail|googlemail|outlook|hotmail|live|yahoo|icloud|me|proton|protonmail|pm|aol|gmx|mail|yandex|zoho|qq|163|126)\./;
+/**
+ * Does the submitter's email sit on the same domain as the site (e.g.
+ * jo@resizedeck.com for resizedeck.com)? A strong hint they own it.
+ */
+const makerMatches = (it: Item) => {
+  const mail = it.submitter_email?.split("@")[1]?.toLowerCase();
+  if (!mail || FREE_MAIL.test(mail)) return false;
+  let host = "";
+  try {
+    host = new URL(linkOf(it)).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return false;
+  }
+  const base = (h: string) => h.split(".").slice(-2).join(".");
+  return host === mail || host.endsWith(`.${mail}`) || mail.endsWith(`.${host}`) || base(host) === base(mail);
+};
+
+function MakerPill() {
+  return (
+    <span
+      title="The submitter's email is on the same domain as the site"
+      className="shrink-0 rounded-[4px] bg-[color-mix(in_oklab,#1d72f2_12%,transparent)] px-1.5 py-px text-[12px] font-medium text-[#1d5fd6] dark:text-[#8ec0ff]"
+    >
+      Maker email
+    </span>
+  );
+}
 const hostOf = (u: string) => {
   try {
     return new URL(u).hostname.replace(/^www\./, "");
@@ -195,7 +227,11 @@ export function ReviewBoard({
                 <Thumb item={it} />
                 <div className="min-w-0">
                   <p className="truncate font-medium">{titleOf(it)}</p>
-                  <p className="truncate text-[13px] text-fg-3">{hostOf(linkOf(it))}</p>
+                  <p className="truncate text-[13px] text-fg-3">
+                    {hostOf(linkOf(it))}
+                    {it.launch && <span className="text-fg-2"> · {it.launch}</span>}
+                    {makerMatches(it) && <> <MakerPill /></>}
+                  </p>
                 </div>
                 <span className="hidden text-fg-2 md:block">{SECTION_SCHEMAS[it.section].label}</span>
                 <span className="hidden truncate text-fg-2 md:block">
@@ -298,10 +334,28 @@ function Editor({ item, onDecided }: { item: Item; onDecided: (updated: Item, fr
         </div>
       )}
 
+      {item.launch && (
+        <SheetSection title="Launch">
+          <p>{item.launch}</p>
+          {/paid/.test(item.launch) && !/refunded/.test(item.launch) && (
+            <p className="mt-1 text-[13px] text-fg-3">Rejecting refunds the payment in full, automatically.</p>
+          )}
+        </SheetSection>
+      )}
+
       {item.source === "submission" && (
         <SheetSection title="From">
           <p>
             {item.submitter_name} <span className="text-fg-3">· {item.submitter_email}</span>
+          </p>
+          <p className="mt-1 text-[13px] text-fg-3">
+            {makerMatches(item) ? (
+              <span className="inline-flex items-center gap-2">
+                <MakerPill /> Their email is on the site&apos;s own domain, a good sign they made it.
+              </span>
+            ) : (
+              "Their email isn't on the site's domain, so ownership isn't shown here. Free launches still need the badge on the site."
+            )}
           </p>
         </SheetSection>
       )}

@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
@@ -8,6 +8,8 @@ export default defineConfig({
     compatibilityDate: "2026-11-12",
     // Served on the apex and www (the zone is on Cloudflare DNS).
     domains: ["uiarchives.com", "www.uiarchives.com"],
+    // Daily at 03:15 UTC: re-check the badge for upcoming free launches.
+    triggers: [triggers.scheduled({ schedule: "15 3 * * *" })],
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
@@ -41,6 +43,15 @@ export default defineConfig({
       GITHUB_TOKEN: bindings.secret(),
       // Optional: Cloudflare Turnstile spam check on the public forms.
       TURNSTILE_SECRET_KEY: bindings.secret(),
+
+      // Dodo Payments. A dodo_test_ key talks to the test API, a dodo_live_ key
+      // to the live one, so the same code runs in both. Product ids differ per
+      // mode, so they are secrets too.
+      DODO_API_KEY: bindings.secret(),
+      DODO_WEBHOOK_SECRET: bindings.secret(),
+      DODO_PRODUCT_FEATURED: bindings.secret(),
+      DODO_PRODUCT_SPONSOR_HOME: bindings.secret(),
+      DODO_PRODUCT_SPONSOR_PAGE: bindings.secret(),
     },
   }),
 });

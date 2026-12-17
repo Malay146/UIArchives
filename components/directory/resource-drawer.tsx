@@ -16,6 +16,7 @@ import {
   tagsOf,
 } from "@/types/resource";
 import { Logo } from "./logo";
+import { VerifiedMark } from "@/components/badge/verified-mark";
 import Link from "next/link";
 import { similar, shared, domainOf, type AlsoIn } from "@/lib/similar";
 import { track } from "@/lib/analytics";
@@ -167,6 +168,7 @@ function Details({
             className="text-[17px] leading-tight font-medium tracking-[-0.01em]"
           >
             {r.title}
+            {r.verified && <VerifiedMark className="ml-2 size-4" />}
           </h2>
           <p className="mt-1 text-fg-2">
             {social ? `${label} on X` : label}

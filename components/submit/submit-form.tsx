@@ -43,10 +43,15 @@ export function SubmitForm({ section }: { section: SectionKey }) {
     }
     try {
       const res = await fetch("/api/submit", { method: "POST", body: fd });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      const data = (await res.json().catch(() => ({}))) as { error?: string; next?: string };
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
       track("submission_sent", { section });
-      setStatus({ type: "success", text: "Received. We review every submission by hand and will email you either way." });
+      // Launches continue to step 2: choosing a plan and a day.
+      if (data.next) {
+        window.location.assign(data.next);
+        return;
+      }
+      setStatus({ type: "success", text: "Received. We review every submission by hand and will email you either way. Once it's approved, the email links to your page and its optional badge." });
       formRef.current?.reset();
       setPicks({});
     } catch (err) {
@@ -73,6 +78,9 @@ export function SubmitForm({ section }: { section: SectionKey }) {
           </button>
           <Link href="/" className="link text-fg-2 hover:text-fg">
             Back to resources
+          </Link>
+          <Link href="/badge" className="link text-fg-2 hover:text-fg">
+            About the badge
           </Link>
         </div>
       </div>
@@ -156,10 +164,10 @@ export function SubmitForm({ section }: { section: SectionKey }) {
 
       <div className="flex items-center justify-between gap-6">
         <p aria-live="polite" className={status?.type === "error" ? "text-fg" : "text-fg-3"}>
-          {status?.type === "error" ? `× ${status.text}` : "Reviewed by a person. You'll get an email either way."}
+          {status?.type === "error" ? `× ${status.text}` : section === "launches" ? "Next: choose your launch day." : "Reviewed by a person. You'll get an email either way."}
         </p>
         <Button type="submit" disabled={loading}>
-          {loading ? "Sending…" : `Submit ${schema.noun}`}
+          {loading ? "Sending…" : section === "launches" ? "Continue" : `Submit ${schema.noun}`}
         </Button>
       </div>
     </form>

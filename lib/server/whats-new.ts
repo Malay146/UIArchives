@@ -19,6 +19,7 @@ export type NewEntry = {
 export type NewWeek = { start: string; entries: NewEntry[] };
 
 const SECTION_LABEL: Record<SectionSlug, string> = {
+  launches: "Launch",
   resources: "Resource",
   designs: "Design",
   "og-images": "OG image",

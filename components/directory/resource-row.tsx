@@ -1,3 +1,4 @@
+import { VerifiedMark } from "@/components/badge/verified-mark";
 import { memo } from "react";
 import {
   type UiCardData,
@@ -58,6 +59,7 @@ function ResourceRowBase({ resource, number, selected, onOpen, page }: Props) {
           {title}
           <span className="sr-only">, show details</span>
         </a>
+        {resource.verified && <VerifiedMark className="size-3.5" />}
         <span className="ml-auto shrink-0 text-fg-3 md:hidden">{category}</span>
       </div>
 
