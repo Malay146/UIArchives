@@ -293,9 +293,11 @@ function Editor({ item, onDecided }: { item: Item; onDecided: (updated: Item, fr
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ id: item.id, action, data, note }),
     });
-    const body = (await res.json().catch(() => ({}))) as { error?: string; item?: Item };
+    const body = (await res.json().catch(() => ({}))) as { error?: string; item?: Item; warning?: string };
     setBusy(null);
     if (!res.ok || !body.item) return setError(body.error ?? "Something went wrong.");
+    // The item leaves the queue next, so an inline message would vanish with it.
+    if (body.warning) window.alert(body.warning);
     track("review_decision", { action, section: item.section, source: item.source, origin: item.origin ?? undefined, was: item.status });
     onDecided(body.item, item.status);
   };
