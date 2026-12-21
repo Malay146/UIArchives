@@ -7,7 +7,7 @@ import { headers } from "next/headers";
 import { PasskeySignIn } from "@/components/review/passkey-sign-in";
 import { maskedAdminEmail } from "@/lib/server/email-code";
 import { hasAnyPasskey } from "@/lib/server/passkeys";
-import { launchSummaries } from "@/lib/server/launches";
+import { launchDetails } from "@/lib/server/launches";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "Review", robots: { index: false, follow: false } };
@@ -38,8 +38,8 @@ export default async function Page() {
 
   // Launches carry their plan, day and payment into the queue.
   const all = [...pending, ...approved, ...rejected];
-  const summaries = await launchSummaries(all.filter((i) => i.section === "launches").map((i) => i.id)).catch(() => ({}) as Record<string, string>);
-  const withLaunch = <T extends { id: string }>(list: T[]) => list.map((i) => (summaries[i.id] ? { ...i, launch: summaries[i.id] } : i));
+  const details = await launchDetails(all.filter((i) => i.section === "launches").map((i) => i.id)).catch(() => ({}) as Awaited<ReturnType<typeof launchDetails>>);
+  const withLaunch = <T extends { id: string }>(list: T[]) => list.map((i) => (details[i.id] ? { ...i, launch: details[i.id] } : i));
 
   return (
     <>

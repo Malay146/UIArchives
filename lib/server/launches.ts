@@ -294,22 +294,92 @@ export async function markLaunchPaid(id: string, paymentId: string, amount: numb
     .run();
 }
 
-/** One line per launch for the review queue: plan, day, payment and badge. */
-export async function launchSummaries(ids: string[]): Promise<Record<string, string>> {
+/** Everything the review page shows about a launch. */
+export type LaunchInfo = {
+  plan: LaunchPlan;
+  planLabel: string;
+  slug: string;
+  day: string | null;
+  /** Bookings on that day for this plan, and the limit (null when unlimited). */
+  seats: { used: number; total: number | null } | null;
+  payment: LaunchRow["payment_status"];
+  amount: number | null;
+  paidAt: number | null;
+  paymentId: string | null;
+  /** Free launches only: was our badge found on their site? */
+  badge: "found" | "missing" | null;
+  badgeCheckedAt: number | null;
+  badgeMisses: number;
+  /** How the link to their site is marked on the live page, in words. */
+  link: string;
+  /** The maker's own page to change their plan or day. */
+  manage: string;
+  summary: string;
+};
+
+const PLAN_LABEL = { list: "Just list it", free: "Free launch", featured: "Featured launch" } as const;
+
+export async function launchDetails(ids: string[]): Promise<Record<string, LaunchInfo>> {
   if (!ids.length) return {};
   const { results } = await env.DB.prepare(`SELECT * FROM launches WHERE item_id IN (${ids.map(() => "?").join(",")})`)
     .bind(...ids)
     .all<LaunchRow>();
-  const label = { list: "Just list it", free: "Free launch", featured: "Featured launch" } as const;
+  // How full each booked day is, per plan.
+  const days = [...new Set(results.map((r) => r.launch_date).filter((d): d is string => !!d))];
+  const counts = new Map<string, number>();
+  if (days.length) {
+    const holdSince = Date.now() - 2 * 3600_000;
+    const { results: rows } = await env.DB.prepare(
+      `SELECT l.launch_date AS day, l.plan, COUNT(*) AS n FROM launches l JOIN items i ON i.id = l.item_id
+       WHERE l.launch_date IN (${days.map(() => "?").join(",")}) AND i.status != 'rejected'
+         AND (l.plan != 'featured' OR l.payment_status = 'paid' OR (l.payment_status = 'pending' AND l.updated_at > ?))
+       GROUP BY l.launch_date, l.plan`,
+    )
+      .bind(...days, holdSince)
+      .all<{ day: string; plan: LaunchPlan; n: number }>();
+    for (const r of rows) counts.set(`${r.day}|${r.plan}`, r.n);
+  }
+  const fmt = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+
   return Object.fromEntries(
     results.map((r) => {
-      const parts: string[] = [label[r.plan]];
-      if (r.launch_date) parts.push(new Date(`${r.launch_date}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }));
+      const rel = linkRel(r, false);
+      const day = r.launch_date;
+      const link = rel.startsWith("sponsored")
+        ? "Sponsored (paid)"
+        : rel === "noopener"
+          ? day
+            ? `Followed since ${fmt(day)}`
+            : "Followed (listed before days were required)"
+          : day
+            ? r.plan === "free" && day <= today()
+              ? "Nofollow: badge not found"
+              : `Nofollow until ${fmt(day)}`
+            : "Nofollow: no day picked yet";
+      const total = r.plan === "list" ? LIST_PER_DAY : r.plan === "featured" ? FEATURED_PER_DAY : null;
+      const parts: string[] = [PLAN_LABEL[r.plan], day ? fmt(day) : "no day yet"];
       if (r.payment_status === "paid") parts.push(`paid $${((r.amount ?? 0) / 100).toFixed(2)}`);
       if (r.payment_status === "refunded") parts.push("refunded");
       if (r.plan === "featured" && r.payment_status !== "paid" && r.payment_status !== "refunded") parts.push("not paid");
       if (r.plan === "free") parts.push(r.badge_found_at ? "badge found" : "no badge");
-      return [r.item_id, parts.join(" · ")];
+      const info: LaunchInfo = {
+        plan: r.plan,
+        planLabel: PLAN_LABEL[r.plan],
+        slug: r.slug,
+        day,
+        seats: day ? { used: counts.get(`${day}|${r.plan}`) ?? 0, total } : null,
+        payment: r.payment_status,
+        amount: r.amount,
+        paidAt: r.paid_at,
+        paymentId: r.payment_id,
+        badge: r.plan === "free" ? (r.badge_found_at && r.badge_misses < 2 ? "found" : "missing") : null,
+        badgeCheckedAt: r.badge_checked_at,
+        badgeMisses: r.badge_misses,
+        link,
+        manage: `${env.SITE_URL}/launches/plan/${r.item_id}?t=${r.token}`,
+        summary: parts.join(" · "),
+      };
+      return [r.item_id, info];
     }),
   );
 }

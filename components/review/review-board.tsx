@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { identifyReviewer, track } from "@/lib/analytics";
-import { Sheet, SheetSection } from "@/components/ui/sheet";
+import { Sheet, SheetRow, SheetSection } from "@/components/ui/sheet";
 import { FilterBar } from "@/components/collection/filter-bar";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRightGlyph18 } from "@/components/icons";
@@ -25,9 +25,49 @@ type Item = {
   submitter_email: string | null;
   review_note: string | null;
   created_at: number;
-  /** Launches only: plan, day, payment and badge in one line. */
-  launch?: string;
+  /** Launches only: plan, day, payment, badge and link (lib/server/launches.ts LaunchInfo). */
+  launch?: LaunchInfo;
 };
+
+/** Client-safe copy of lib/server/launches.ts LaunchInfo. */
+type LaunchInfo = {
+  plan: "list" | "free" | "featured";
+  planLabel: string;
+  slug: string;
+  day: string | null;
+  seats: { used: number; total: number | null } | null;
+  payment: "none" | "pending" | "paid" | "refunded";
+  amount: number | null;
+  paidAt: number | null;
+  paymentId: string | null;
+  badge: "found" | "missing" | null;
+  badgeCheckedAt: number | null;
+  badgeMisses: number;
+  link: string;
+  manage: string;
+  summary: string;
+};
+
+const dayText = (d: string) =>
+  new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+const when = (t: number) => new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+/** Plan tag: Featured stands out, free launches are tinted, listings stay quiet. */
+function PlanPill({ l }: { l: LaunchInfo }) {
+  const tone =
+    l.plan === "featured"
+      ? "bg-[color-mix(in_oklab,#e5484d_14%,transparent)] text-[#c4373c] dark:text-[#ff8a8d]"
+      : l.plan === "free"
+        ? "bg-[color-mix(in_oklab,#30a46c_14%,transparent)] text-[#23875a] dark:text-[#6bd9a2]"
+        : "bg-hover text-fg-2";
+  return (
+    <span className={`shrink-0 rounded-[4px] px-1.5 py-px text-[12px] font-medium ${tone}`}>
+      {l.planLabel}
+      {l.day ? ` · ${dayText(l.day)}` : " · no day"}
+      {l.plan === "featured" && l.payment === "paid" ? " · paid" : ""}
+    </span>
+  );
+}
 type Status = Item["status"];
 
 const ago = (t: number) => {
@@ -228,8 +268,8 @@ export function ReviewBoard({
                 <div className="min-w-0">
                   <p className="truncate font-medium">{titleOf(it)}</p>
                   <p className="truncate text-[13px] text-fg-3">
+                    {it.launch && <><PlanPill l={it.launch} />{" "}</>}
                     {hostOf(linkOf(it))}
-                    {it.launch && <span className="text-fg-2"> · {it.launch}</span>}
                     {makerMatches(it) && <> <MakerPill /></>}
                   </p>
                 </div>
@@ -336,14 +376,7 @@ function Editor({ item, onDecided }: { item: Item; onDecided: (updated: Item, fr
         </div>
       )}
 
-      {item.launch && (
-        <SheetSection title="Launch">
-          <p>{item.launch}</p>
-          {/paid/.test(item.launch) && !/refunded/.test(item.launch) && (
-            <p className="mt-1 text-[13px] text-fg-3">Rejecting refunds the payment in full, automatically.</p>
-          )}
-        </SheetSection>
-      )}
+      {item.launch && <LaunchDetails l={item.launch} />}
 
       {item.source === "submission" && (
         <SheetSection title="From">
@@ -475,5 +508,55 @@ function EditField({
         />
       )}
     </label>
+  );
+}
+
+/** The launch's plan, day, payment, badge and link, for the review sheet. */
+function LaunchDetails({ l }: { l: LaunchInfo }) {
+  return (
+    <SheetSection title="Launch">
+      <dl>
+        <SheetRow label="Plan"><PlanPill l={l} /></SheetRow>
+        <SheetRow label="Day">{l.day ? `${dayText(l.day)} (UTC)` : <span className="text-fg-2">Not picked yet</span>}</SheetRow>
+        {l.seats && (
+          <SheetRow label="Booked that day">
+            {l.seats.total
+              ? `${l.seats.used} of ${l.seats.total} ${l.plan === "list" ? "listings" : "Featured"}`
+              : `${l.seats.used} free launches (no limit)`}
+          </SheetRow>
+        )}
+        {l.plan === "featured" && (
+          <SheetRow label="Payment">
+            {l.payment === "paid"
+              ? `Paid $${((l.amount ?? 0) / 100).toFixed(2)}${l.paidAt ? ` · ${when(l.paidAt)}` : ""}`
+              : l.payment === "refunded"
+                ? "Refunded"
+                : l.payment === "pending"
+                  ? "Checkout opened, not paid"
+                  : "Not paid"}
+            {l.paymentId && <span className="block text-[12px] text-fg-3">{l.paymentId}</span>}
+          </SheetRow>
+        )}
+        {l.badge && (
+          <SheetRow label="Badge">
+            {l.badge === "found" ? "Found on their site" : "Not found"}
+            {l.badgeCheckedAt && (
+              <span className="block text-[12px] text-fg-3">
+                Checked {when(l.badgeCheckedAt)}
+                {l.badgeMisses ? ` · ${l.badgeMisses} miss${l.badgeMisses > 1 ? "es" : ""}` : ""}
+              </span>
+            )}
+          </SheetRow>
+        )}
+        <SheetRow label="Link to their site">{l.link}</SheetRow>
+        <SheetRow label="Page">
+          <a href={`/launches/${l.slug}`} target="_blank" rel="noopener" className="link">/launches/{l.slug}</a>
+        </SheetRow>
+        <SheetRow label="Maker's booking link">
+          <a href={l.manage} target="_blank" rel="noopener" className="link">Open</a>
+        </SheetRow>
+      </dl>
+      {l.payment === "paid" && <p className="mt-2 text-[13px] text-fg-3">Rejecting refunds the payment in full, automatically.</p>}
+    </SheetSection>
   );
 }
