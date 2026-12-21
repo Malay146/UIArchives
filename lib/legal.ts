@@ -7,7 +7,7 @@ export const LEGAL = {
   country: "India",
   /** Public support address, shown on every policy page. */
   email: "mmp140694@gmail.com",
-  updated: "2026-12-14",
+  updated: "2026-12-21",
 };
 
 export type Plan = { name: string; price: string; period?: string; summary: string; points: string[] };
@@ -17,13 +17,13 @@ export const PLANS: Plan[] = [
     name: "Just list it",
     price: "Free",
     summary: "Your own page in the archive.",
-    points: ["A page for your resource", "A followed link to your site", "Reviewed by a person", "No badge needed"],
+    points: ["A page for your product", "Pick a day: your link is followed from that day", "Reviewed by a person", "No badge needed"],
   },
   {
     name: "Free launch",
     price: "Free",
     summary: "A day on the launch board, for showing the badge.",
-    points: ["Everything in Just list it", "24 hours in “Launching today” on Launches", "Up to 5 free launches a day", "Needs the UIArchives badge on your site"],
+    points: ["Everything in Just list it", "24 hours in “Launching today” on Launches", "Followed link from your launch day, while the badge stays", "Up to 5 free launches a day", "Needs the UIArchives badge on your site"],
   },
   {
     name: "Featured launch",

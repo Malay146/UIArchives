@@ -30,20 +30,20 @@ const PLANS: { key: LaunchPlan; name: string; price: string; points: string[]; n
     key: "featured",
     name: "Featured launch",
     price: usd(PRICES.featured),
-    points: ["Pinned first on its day, labelled Featured", "Any open day, from tomorrow", "No badge needed", "Your page and a followed link, for good"],
+    points: ["Pinned first on its day, labelled Featured", "Any open day, from tomorrow", "No badge needed", "Your page and a link to your site, marked sponsored"],
     note: "One-time, non-refundable. Refunded only if it isn't approved.",
   },
   {
     key: "free",
     name: "Free launch",
     price: "Free",
-    points: ["24 hours on the launch board", `Shared with up to ${FREE_PER_DAY} free launches`, "Your page and a followed link", "Needs our badge on your site"],
+    points: ["24 hours on the launch board", `Shared with up to ${FREE_PER_DAY} free launches`, "A followed link from your launch day, while the badge stays", "Needs our badge on your site"],
   },
   {
     key: "list",
     name: "Just list it",
     price: "Free",
-    points: ["Your page in the directory", "A followed link to your site", "No launch day, no badge"],
+    points: ["Your page in the directory", "A followed link from the day you pick", "Not on the launch board, no badge"],
   },
 ];
 
@@ -57,7 +57,9 @@ const away = (d: string) => {
 
 export function PlanPicker(p: PlanPickerProps) {
   const firstOpen = (plan: LaunchPlan) =>
-    p.slots.find((s) => (plan === "featured" ? s.featured < FEATURED_PER_DAY : s.free < FREE_PER_DAY))?.day ?? null;
+    plan === "list"
+      ? (p.slots[0]?.day ?? null)
+      : (p.slots.find((s) => (plan === "featured" ? s.featured < FEATURED_PER_DAY : s.free < FREE_PER_DAY))?.day ?? null);
 
   const [plan, setPlan] = useState<LaunchPlan>(p.paid ? "featured" : p.plan === "list" && !p.day ? "featured" : p.plan);
   const [day, setDay] = useState<string | null>(p.day ?? firstOpen(p.plan === "list" ? "featured" : p.plan));
@@ -81,7 +83,10 @@ export function PlanPicker(p: PlanPickerProps) {
     setPlan(k);
     setError("");
     track("launch_plan_viewed", { plan: k });
-    if (k === "list") return;
+    if (k === "list") {
+      if (!day) setDay(firstOpen("list"));
+      return;
+    }
     const full = (d: string | null) => {
       const s = p.slots.find((x) => x.day === d);
       return !s || (k === "featured" ? s.featured >= FEATURED_PER_DAY : s.free >= FREE_PER_DAY);
@@ -115,7 +120,7 @@ export function PlanPicker(p: PlanPickerProps) {
       } else {
         await post({ action: plan === "featured" ? "checkout" : "plan", plan, day });
       }
-      setDone({ plan, day: plan === "list" ? null : day });
+      setDone({ plan, day });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -141,15 +146,15 @@ export function PlanPicker(p: PlanPickerProps) {
         </span>
         <p className="text-[17px] font-medium">
           {done.plan === "list"
-            ? `${p.title} will be listed once it's approved.`
+            ? `${p.title} is listed from ${dayLabel(done.day!, { weekday: "long", month: "long", day: "numeric" })}.`
             : `${p.title} launches on ${dayLabel(done.day!, { weekday: "long", month: "long", day: "numeric" })}.`}
         </p>
         <p className="max-w-[52ch] text-fg-2">
           {done.plan === "featured"
             ? "Featured and pinned first on its day. "
             : done.plan === "free"
-              ? "Keep the badge on your site until then: we check it daily. "
-              : ""}
+              ? "Keep the badge on your site: we check it daily, and your link is followed from your day while it's there. "
+              : "Your page goes up once it's approved; the link to your site is followed from that day. "}
           A person reviews every launch. We&apos;ll email you once it&apos;s been looked at. You can come back to this page from the link in your email to change the day.
         </p>
         <div className="mt-2 flex gap-5">
@@ -257,7 +262,7 @@ export function PlanPicker(p: PlanPickerProps) {
       <p className="-mt-6 text-fg-3">
         {plan === "list" ? (
           <>
-            Just listing it: your page in the directory with a followed link, no launch day and no badge.{" "}
+            Just listing it: your page in the directory, with a followed link from the day you pick. No launch board, no badge.{" "}
             <button type="button" className="link text-fg" onClick={() => choose("featured")}>
               Launch it instead
             </button>
@@ -274,13 +279,15 @@ export function PlanPicker(p: PlanPickerProps) {
 
       {plan === "free" && badgeSection}
 
-      {plan !== "list" && (
+      {(
         <section aria-labelledby="day" className="relative">
           <h2 id="day" className="mb-1 font-medium">
             {day ? dayLabel(day, { weekday: "long", month: "long", day: "numeric" }) : "Pick a day"}
           </h2>
           <p className="mb-4 text-fg-2">
-            Launch days run midnight to midnight UTC. Dots show {plan === "featured" ? "Featured" : "free"} spots left.
+            {plan === "list"
+              ? "Your link to your site is followed from this day (UTC). Any day from tomorrow."
+              : `Launch days run midnight to midnight UTC. Dots show ${plan === "featured" ? "Featured" : "free"} spots left.`}
           </p>
           {needBadge && (
             <p className="mb-3 rounded-lg bg-hover px-4 py-3 text-fg-2">
@@ -291,7 +298,7 @@ export function PlanPicker(p: PlanPickerProps) {
               and pick a day now.
             </p>
           )}
-          <LaunchCalendar slots={p.slots} value={day} onChange={setDay} seats={seatsFor} disabled={needBadge} />
+          <LaunchCalendar slots={p.slots} value={day} onChange={setDay} seats={seatsFor} disabled={needBadge} unlimited={plan === "list"} />
         </section>
       )}
 
@@ -303,7 +310,7 @@ export function PlanPicker(p: PlanPickerProps) {
             ) : (
               <>
                 <span className="font-medium text-fg">{PLANS.find((x) => x.key === plan)!.name}</span>
-                {plan !== "list" && day && ` · ${dayLabel(day)}`}
+                {day && ` · ${dayLabel(day)}`}
                 {needBadge && " · add the badge first"}
               </>
             )}
@@ -324,7 +331,7 @@ export function PlanPicker(p: PlanPickerProps) {
             <button
               type="button"
               onClick={confirm}
-              disabled={busy || needBadge || (plan !== "list" && !day) || (plan === "featured" && !p.paymentsReady && !p.paid)}
+              disabled={busy || needBadge || !day || (plan === "featured" && !p.paymentsReady && !p.paid)}
               className="press inline-flex h-9 items-center rounded-md bg-fg px-4 font-medium text-bg transition-opacity hover:opacity-85 disabled:opacity-40"
             >
               {busy ? "One moment…" : cta}

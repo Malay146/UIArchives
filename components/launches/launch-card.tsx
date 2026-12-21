@@ -79,7 +79,7 @@ function LaunchDetails({ launch: l }: { launch: PublicLaunch }) {
         <a
           href={outbound(l)}
           target="_blank"
-          rel="noopener"
+          rel={l.rel}
           className="press inline-flex h-8 items-center gap-1.5 rounded-md bg-fg px-3 font-medium text-bg transition-opacity hover:opacity-85"
         >
           Visit {domain(l.url)}
@@ -97,7 +97,7 @@ function LaunchDetails({ launch: l }: { launch: PublicLaunch }) {
         <a
           href={outbound(l)}
           target="_blank"
-          rel="noopener"
+          rel={l.rel}
           tabIndex={-1}
           aria-hidden="true"
           className="mt-8 block overflow-hidden rounded-lg bg-bg shadow-[0_0_0_1px_var(--line-strong),0_8px_24px_-12px_rgb(0_0_0/0.18)]"
@@ -125,7 +125,7 @@ function LaunchDetails({ launch: l }: { launch: PublicLaunch }) {
           </SheetRow>
         )}
         <SheetRow label="Website">
-          <a href={outbound(l)} target="_blank" rel="noopener" className="link hover:text-fg">
+          <a href={outbound(l)} target="_blank" rel={l.rel} className="link hover:text-fg">
             {domain(l.url)}
           </a>
         </SheetRow>

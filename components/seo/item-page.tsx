@@ -187,11 +187,11 @@ export const tagList = (tags: string[]) => (
   </span>
 );
 
-export const externalButton = (href: string, label: React.ReactNode, primary = true) => (
+export const externalButton = (href: string, label: React.ReactNode, primary = true, rel = "noopener") => (
   <a
     href={href}
     target="_blank"
-    rel="noopener"
+    rel={rel}
     className={
       primary
         ? "press inline-flex h-8 items-center gap-1.5 rounded-md bg-fg px-3 font-medium text-bg transition-opacity hover:opacity-85"

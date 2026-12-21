@@ -37,10 +37,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (plan !== "list" && plan !== "free" && plan !== "featured") return fail("Choose a plan.");
   if (launch.payment_status === "paid" && plan !== "featured") return fail("This launch is already paid for. Write to us if you want a refund instead.");
 
-  if (plan !== "list") {
-    if (!isDay(day) || day <= today() || day > addDays(today(), BOOK_AHEAD_DAYS)) return fail("Pick a day from tomorrow on.");
-    if (!(await hasSeat(day, plan, id))) return fail("That day just filled up. Pick another one.", 409);
-  }
+  // Every plan picks a day: the link to their site is followed from that day on.
+  if (!isDay(day) || day <= today() || day > addDays(today(), BOOK_AHEAD_DAYS)) return fail("Pick a day from tomorrow on.");
+  if (plan !== "list" && !(await hasSeat(day, plan, id))) return fail("That day just filled up. Pick another one.", 409);
 
   if (body.action === "plan") {
     if (plan === "featured" && launch.payment_status !== "paid") return fail("Featured launches are paid at checkout.");
@@ -50,7 +49,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (!found) return fail("We couldn't find the badge on your site yet. Add it, then press Check.");
       if (!launch.badge_found_at) await updateLaunch(id, { badge_found_at: Date.now(), badge_checked_at: Date.now(), badge_misses: 0 });
     }
-    await updateLaunch(id, { plan, launch_date: plan === "list" ? null : day! });
+    await updateLaunch(id, { plan, launch_date: day! });
     await captureServer("launch_plan_chosen", { plan, launch: launch.slug });
     return Response.json({ ok: true });
   }

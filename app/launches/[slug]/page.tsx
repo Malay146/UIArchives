@@ -92,7 +92,7 @@ export default async function Page({ params }: Props) {
         ]}
         actions={
           <>
-            {externalButton(href, `Visit ${site}`)}
+            {externalButton(href, `Visit ${site}`, true, l.rel)}
             <a href="#badge" className="press inline-flex h-8 items-center rounded-md px-3 text-fg-2 transition-colors hover:bg-hover hover:text-fg">
               Made {l.title}? Get your badge
             </a>
@@ -107,7 +107,7 @@ export default async function Page({ params }: Props) {
         details={[
           { label: "Category", value: l.category },
           ...(l.tags.length ? [{ label: "Tags", value: tagList(l.tags) }] : []),
-          { label: "Website", value: <a href={href} target="_blank" rel="noopener" className="link hover:text-fg">{site}</a> },
+          { label: "Website", value: <a href={href} target="_blank" rel={l.rel} className="link hover:text-fg">{site}</a> },
         ]}
         related={related}
         relatedTitle={`More ${l.category.toLowerCase()} launches`}

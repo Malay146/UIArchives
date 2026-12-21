@@ -43,8 +43,35 @@ export type PublicLaunch = {
   featured: boolean;
   /** The maker's site carries our badge, linking to this launch's page. */
   verified: boolean;
+  /** rel for links to the maker's site: followed, nofollow, or sponsored (paid). */
+  rel: string;
   added: number;
 };
+
+/**
+ * Listings created before this moment (Dec 21 2026, 12:00 UTC) had no day to
+ * pick and keep the followed link they were approved with.
+ */
+const DAY_REQUIRED_FROM = Date.UTC(2026, 11, 21, 12);
+
+/**
+ * When a launch's link is followed. Nothing is followed before its day:
+ * - Just list it: followed from the day the maker picked.
+ * - Free launch: followed from its launch day, while our badge is on their site.
+ * - Featured: paid, so marked sponsored, as Google requires for paid links.
+ */
+export function linkRel(r: Pick<LaunchRow, "plan" | "launch_date" | "payment_status" | "badge_found_at" | "badge_misses" | "created_at">, verified: boolean): string {
+  const followed = "noopener";
+  const held = "nofollow noopener";
+  if (r.plan === "featured" && r.payment_status === "paid") return "sponsored noopener";
+  const started = !!r.launch_date && r.launch_date <= today();
+  if (r.plan === "list") {
+    if (!r.launch_date) return r.created_at < DAY_REQUIRED_FROM ? followed : held;
+    return started ? followed : held;
+  }
+  if (r.plan === "free") return started && (verified || (!!r.badge_found_at && r.badge_misses < 2)) ? followed : held;
+  return held;
+}
 
 const s = (d: ItemData, k: string) => (typeof d[k] === "string" ? (d[k] as string) : "");
 const a = (d: ItemData, k: string) => (Array.isArray(d[k]) ? (d[k] as string[]) : d[k] ? [String(d[k])] : []);
@@ -193,6 +220,7 @@ export async function publicLaunches(): Promise<PublicLaunch[]> {
       day: onBoard ? r.launch_date : null,
       featured,
       verified: !!r.verified,
+      rel: linkRel(r, !!r.verified),
       added: r.reviewed_at ?? r.created_at,
     };
   });

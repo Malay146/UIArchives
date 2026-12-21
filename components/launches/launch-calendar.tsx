@@ -39,6 +39,8 @@ type Props = {
   /** Seats per day, and how many are taken, for the plan being booked. */
   seats: (s: DaySlots) => { taken: number; total: number };
   disabled?: boolean;
+  /** Every day is open and no spots are shown (Just list it has no daily limit). */
+  unlimited?: boolean;
 };
 
 /**
@@ -46,7 +48,7 @@ type Props = {
  * side on wide screens; jump by arrow, by month list, or to the soonest open
  * day. Arrow keys move between days like any date grid.
  */
-export function LaunchCalendar({ slots, value, onChange, seats, disabled }: Props) {
+export function LaunchCalendar({ slots, value, onChange, seats, disabled, unlimited }: Props) {
   const byDay = useMemo(() => new Map(slots.map((s) => [s.day, s])), [slots]);
   const first = slots[0]?.day ?? value ?? "";
   const last = slots[slots.length - 1]?.day ?? first;
@@ -61,6 +63,7 @@ export function LaunchCalendar({ slots, value, onChange, seats, disabled }: Prop
   const open = (day: string) => {
     const s = byDay.get(day);
     if (!s) return false;
+    if (unlimited) return true;
     const { taken, total } = seats(s);
     return taken < total;
   };
@@ -117,7 +120,7 @@ export function LaunchCalendar({ slots, value, onChange, seats, disabled }: Prop
             const s = byDay.get(day);
             const inRange = !!s;
             const { taken, total } = s ? seats(s) : { taken: 0, total: 0 };
-            const full = inRange && taken >= total;
+            const full = inRange && !unlimited && taken >= total;
             const on = day === value;
             const usable = inRange && !full;
             return (
@@ -129,7 +132,7 @@ export function LaunchCalendar({ slots, value, onChange, seats, disabled }: Prop
                 aria-pressed={on}
                 tabIndex={on || (!value && day === soonest) ? 0 : -1}
                 aria-label={`${dayLabel(day, { weekday: "long", month: "long", day: "numeric" })}${
-                  !inRange ? ", not bookable" : full ? ", full" : `, ${total - taken} of ${total} spots left`
+                  !inRange ? ", not bookable" : full ? ", full" : unlimited ? "" : `, ${total - taken} of ${total} spots left`
                 }`}
                 onClick={() => onChange(day)}
                 onKeyDown={(e) => onKey(e, day)}
@@ -144,7 +147,7 @@ export function LaunchCalendar({ slots, value, onChange, seats, disabled }: Prop
                 }`}
               >
                 {i + 1}
-                {usable && <Seats left={total - taken} total={total} on={on} />}
+                {usable && !unlimited && <Seats left={total - taken} total={total} on={on} />}
               </button>
             );
           })}

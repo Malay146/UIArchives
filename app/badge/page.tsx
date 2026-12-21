@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "Do I need the badge to stay listed?",
-    a: "No. Every listing on UIArchives gets its own page and a normal followed link to its site, with or without the badge. The badge is only needed for a free launch day; otherwise it's a way to show you're featured.",
+    a: "No. Resource listings get a followed link with or without the badge. Launches get a followed link from their day: Just list it needs no badge, and a free launch keeps its followed link while the badge is on the maker's site.",
   },
   {
     q: "Where does the badge link to?",

@@ -27,7 +27,7 @@ export default function Page() {
         <ul>
           <li>Launch only products you make or are allowed to promote, with accurate information.</li>
           <li>A person reviews every launch. We may decline, edit or remove any launch, for example if it is spam, misleading, unsafe, illegal or not relevant to people who make interfaces.</li>
-          <li>Each approved launch gets its own page with a followed link to your site. The badge is optional and never a condition of that link.</li>
+          <li>Each approved launch gets its own page. Its link to your site is followed from the day you pick (Just list it) or from your launch day (Free launch, while the badge is on your site), and marked nofollow before then. Featured launches are paid, so their link is marked sponsored.</li>
           <li>A free launch day needs the UIArchives badge on your site. If the badge is removed before your day, the launch day may be moved or cancelled; your page stays.</li>
           <li>The Verified mark means the badge, linking to your own UIArchives page, was found on your site. We check it when you ask and again about once a week. If the badge is gone on two different days, the mark is removed; your page and link stay.</li>
           <li>By submitting, you let us show your product&apos;s name, description, logo and screenshots on UIArchives and when we share UIArchives.</li>

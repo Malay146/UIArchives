@@ -47,8 +47,8 @@ export default function Page() {
       title="Pricing"
       lead={
         <>
-          Every product launched on UIArchives gets its own page and a followed link, free. Pay only if you want to skip the
-          wait or be seen first. Prices are in US dollars and paid once: no subscriptions.
+          Every product launched on UIArchives gets its own page, free, and a followed link from the day it picks. Pay only if you want to skip the
+          badge or be seen first. Prices are in US dollars and paid once: no subscriptions.
         </>
       }
     >

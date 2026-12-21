@@ -9,7 +9,7 @@ import { PRICES, usd } from "@/lib/launch-rules";
 
 export const metadata: Metadata = {
   title: "Launch your product on UIArchives",
-  description: `Launch your design or frontend tool on UIArchives. Free with the badge, or a Featured launch for ${usd(PRICES.featured)}. Every launch gets its own page and a followed link.`,
+  description: `Launch your design or frontend tool on UIArchives. Free with the badge, or a Featured launch for ${usd(PRICES.featured)}. Every launch gets its own page and a followed link from its day.`,
   alternates: { canonical: "/launches/submit" },
 };
 

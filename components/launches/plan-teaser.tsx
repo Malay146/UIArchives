@@ -77,7 +77,7 @@ export async function PlanTeaser({ stacked = false, cta = true, className = "" }
         </div>
       </div>
       <p className="mt-3 text-[13px] text-fg-3">
-        Or just list it: a page and a followed link, no launch day, no badge. You choose after the first step.{" "}
+        Or just list it: a page, and a followed link from the day you pick. No launch board, no badge. You choose after the first step.{" "}
         <Link href="/pricing" className="link text-fg-2 hover:text-fg">
           Compare plans
         </Link>

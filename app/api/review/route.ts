@@ -85,15 +85,18 @@ export async function POST(req: Request) {
       const href = `${env.SITE_URL}/launches/${launch.slug}`;
       const manage = `${env.SITE_URL}/launches/plan/${item.id}?t=${launch.token}`;
       const live = launch.plan !== "list" && launch.launch_date;
+      const listNote = launch.launch_date
+        ? `The link to your site is followed from ${dayLabel(launch.launch_date, { weekday: "long", month: "long", day: "numeric" })}.`
+        : "Pick a day and the link to your site is followed from then. Add our badge and you can take a free launch day instead.";
       const when = live ? dayLabel(launch.launch_date!, { weekday: "long", month: "long", day: "numeric" }) : "";
       sendMailLater({
         to: item.submitter_email,
         subject: live ? `${title} is approved — launching ${when}` : `${title} is live on UIArchives`,
-        text: `Hi ${name},\n\n“${title}” was approved.${live ? ` It launches on ${when} (UTC)${launch.plan === "featured" ? ", pinned first as Featured" : ""}.` : " Its page is live now."}${note ? `\n\nNote: ${note}` : ""}\n\nYour page: ${href}\n${live ? "" : `Want a launch day too? ${manage}\n`}\nYour badge (light and dark): ${href}#badge\nOr paste this into your site's footer:\n${badgeSnippet(href, "light")}\n\n— UIArchives`,
+        text: `Hi ${name},\n\n“${title}” was approved.${live ? ` It launches on ${when} (UTC)${launch.plan === "featured" ? ", pinned first as Featured" : ""}.` : ` Its page is live now. ${listNote}`}${note ? `\n\nNote: ${note}` : ""}\n\nYour page: ${href}\n${live ? "" : `Pick or change your day, or launch it: ${manage}\n`}\nYour badge (light and dark): ${href}#badge\nOr paste this into your site's footer:\n${badgeSnippet(href, "light")}\n\n— UIArchives`,
         html: layout(`“${title}” is approved.`, [
           live
             ? `It launches on ${when} (UTC)${launch.plan === "featured" ? ", pinned first as Featured" : ""}. Your page is ready now.`
-            : "Its page is live now, with a followed link to your site. You can still book a launch day any time.",
+            : `Its page is live now. ${listNote}`,
           ...(note ? [note] : []),
         ], { href, label: "View your page" }, { href: `${href}#badge`, snippet: badgeSnippet(href, "light") }),
       });

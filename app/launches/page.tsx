@@ -133,7 +133,7 @@ export default async function Page() {
 
 <section aria-labelledby="launch-yours" className="xl:hidden">
               <h2 id="launch-yours" className="mb-1 font-medium">Launch yours</h2>
-              <p className="mb-4 text-fg-2">Every launch gets its own page and a followed link. Pick how you want to launch.</p>
+              <p className="mb-4 text-fg-2">Every launch gets its own page, and a followed link from its day. Pick how you want to launch.</p>
               <PlanTeaser />
             </section>
           </div>
@@ -144,7 +144,7 @@ export default async function Page() {
           <aside aria-labelledby="launch-yours-side" className="hidden xl:block">
             <div className="sticky top-[calc(var(--header-h)+24px)]">
               <h2 id="launch-yours-side" className="mb-1 font-medium">Launch yours</h2>
-              <p className="mb-4 text-fg-2">Every launch gets its own page and a followed link.</p>
+              <p className="mb-4 text-fg-2">Every launch gets its own page, and a followed link from its day.</p>
               <PlanTeaser stacked />
             </div>
           </aside>
