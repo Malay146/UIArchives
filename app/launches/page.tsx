@@ -8,7 +8,7 @@ import { LaunchList, LaunchSheetProvider } from "@/components/launches/launch-ca
 import { SponsorSlot } from "@/components/sponsor/sponsor-slot";
 import { PlanTeaser } from "@/components/launches/plan-teaser";
 import { boardOrder, publicLaunches, slotsBetween } from "@/lib/server/launches";
-import { FREE_PER_DAY, PRICES, addDays, dayLabel, today, usd } from "@/lib/launch-rules";
+import { LIST_PER_DAY, PRICES, addDays, dayLabel, today, usd } from "@/lib/launch-rules";
 import { JsonLd, collectionPage } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -26,8 +26,8 @@ export default async function Page() {
   const upcoming = all.filter((l) => l.day && l.day > day);
   const recent = all.filter((l) => l.day && l.day < day && l.day >= addDays(day, -30));
   const listed = all.filter((l) => !l.day);
-  const [todaySeats] = await slotsBetween(day, 1);
-  const freeLeft = Math.max(0, FREE_PER_DAY - (todaySeats?.free ?? 0));
+  const [tomorrowSeats] = await slotsBetween(addDays(day, 1), 1);
+  const listLeft = Math.max(0, LIST_PER_DAY - (tomorrowSeats?.list ?? 0));
 
   // Group upcoming by day, soonest first.
   const days = [...new Set(upcoming.map((l) => l.day!))].sort();
@@ -59,7 +59,7 @@ export default async function Page() {
             facts={[
               { label: "Launched", value: all.filter((l) => l.day && l.day <= day).length },
               { label: "Listed", value: listed.length },
-              { label: "Free spots today", value: `${freeLeft} of ${FREE_PER_DAY}` },
+              { label: "List spots tomorrow", value: `${listLeft} of ${LIST_PER_DAY}` },
             ]}
           >
             <Link

@@ -1,7 +1,7 @@
 import { env } from "./env";
 import { getItem, type Item } from "./db";
 import { slugify } from "@/lib/slug";
-import { BOOK_AHEAD_DAYS, FEATURED_PER_DAY, FREE_PER_DAY, PRICES, addDays, today, type DaySlots, type LaunchPlan } from "@/lib/launch-rules";
+import { BOOK_AHEAD_DAYS, FEATURED_PER_DAY, LIST_PER_DAY, PRICES, addDays, today, type DaySlots, type LaunchPlan } from "@/lib/launch-rules";
 import type { ItemData } from "@/lib/section-schemas";
 
 /** A launch row joined with its product (the `items` row). */
@@ -138,6 +138,7 @@ export async function slotsBetween(from: string, days: number): Promise<DaySlots
   const holdSince = Date.now() - 2 * 3600_000;
   const { results } = await env.DB.prepare(
     `SELECT l.launch_date AS day,
+            SUM(CASE WHEN l.plan = 'list' THEN 1 ELSE 0 END) AS list,
             SUM(CASE WHEN l.plan = 'free' THEN 1 ELSE 0 END) AS free,
             SUM(CASE WHEN l.plan = 'featured' AND (l.payment_status = 'paid' OR (l.payment_status = 'pending' AND l.updated_at > ?)) THEN 1 ELSE 0 END) AS featured
      FROM launches l JOIN items i ON i.id = l.item_id
@@ -149,12 +150,12 @@ export async function slotsBetween(from: string, days: number): Promise<DaySlots
   const byDay = new Map(results.map((r) => [r.day, r]));
   return Array.from({ length: days }, (_, i) => {
     const day = addDays(from, i);
-    return { day, free: byDay.get(day)?.free ?? 0, featured: byDay.get(day)?.featured ?? 0 };
+    return { day, list: byDay.get(day)?.list ?? 0, free: byDay.get(day)?.free ?? 0, featured: byDay.get(day)?.featured ?? 0 };
   });
 }
 
 /** Is there a seat on this day for this plan (not counting the launch itself)? */
-export async function hasSeat(day: string, plan: "free" | "featured", excludeId: string) {
+export async function hasSeat(day: string, plan: "list" | "featured", excludeId: string) {
   const holdSince = Date.now() - 2 * 3600_000;
   const r = await env.DB.prepare(
     `SELECT COUNT(*) AS n FROM launches l JOIN items i ON i.id = l.item_id
@@ -163,7 +164,7 @@ export async function hasSeat(day: string, plan: "free" | "featured", excludeId:
   )
     .bind(...(plan === "featured" ? [day, plan, excludeId, holdSince] : [day, plan, excludeId]))
     .first<{ n: number }>();
-  return (r?.n ?? 0) < (plan === "free" ? FREE_PER_DAY : FEATURED_PER_DAY);
+  return (r?.n ?? 0) < (plan === "list" ? LIST_PER_DAY : FEATURED_PER_DAY);
 }
 
 /** The first day from tomorrow with a free seat. */
@@ -173,9 +174,14 @@ export async function nextFeaturedDay(): Promise<string | null> {
   return days.find((d) => d.featured < FEATURED_PER_DAY)?.day ?? null;
 }
 
+/** Free launches have no daily limit: tomorrow is always open. */
 export async function nextFreeDay(): Promise<string | null> {
+  return addDays(today(), 1);
+}
+
+export async function nextListDay(): Promise<string | null> {
   const days = await slotsBetween(addDays(today(), 1), BOOK_AHEAD_DAYS);
-  return days.find((d) => d.free < FREE_PER_DAY)?.day ?? null;
+  return days.find((d) => d.list < LIST_PER_DAY)?.day ?? null;
 }
 
 /* ---------- Public lists ---------- */

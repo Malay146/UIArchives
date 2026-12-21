@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CheckGlyph18 } from "@/components/icons";
 import { Glow, SPOTLIGHT, Spark } from "@/components/site/spotlight";
 import { nextFeaturedDay, nextFreeDay } from "@/lib/server/launches";
-import { FEATURED_PER_DAY, FREE_PER_DAY, PRICES, dayLabel, today, usd } from "@/lib/launch-rules";
+import { FEATURED_PER_DAY, LIST_PER_DAY, PRICES, dayLabel, today, usd } from "@/lib/launch-rules";
 
 const away = (d: string) => {
   const n = Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${today()}T00:00:00Z`)) / 86_400_000);
@@ -57,7 +57,7 @@ export async function PlanTeaser({ stacked = false, cta = true, className = "" }
             <span className="text-[22px] font-medium tracking-[-0.02em]">Free</span>
           </p>
           <ul className="mt-3 flex flex-col gap-1.5 text-fg-2">
-            {[`Shared with up to ${FREE_PER_DAY} free launches a day`, "Needs this badge on your site:"].map((x) => (
+            {["Any day from tomorrow, no daily limit", "Needs this badge on your site:"].map((x) => (
               <li key={x} className="flex gap-2">
                 <CheckGlyph18 aria-hidden="true" className="mt-1 size-3 shrink-0 text-fg" />
                 {x}
@@ -77,7 +77,7 @@ export async function PlanTeaser({ stacked = false, cta = true, className = "" }
         </div>
       </div>
       <p className="mt-3 text-[13px] text-fg-3">
-        Or just list it: a page, and a followed link from the day you pick. No launch board, no badge. You choose after the first step.{" "}
+        Or just list it: a page, and a followed link from the day you pick, with only {LIST_PER_DAY} a day. No launch board, no badge. You choose after the first step.{" "}
         <Link href="/pricing" className="link text-fg-2 hover:text-fg">
           Compare plans
         </Link>

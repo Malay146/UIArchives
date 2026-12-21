@@ -5,8 +5,9 @@
 export type LaunchPlan = "list" | "free" | "featured";
 export type SponsorSpot = "home" | "page";
 
-/** Free launches a day, and paid Featured launches on top of them. */
-export const FREE_PER_DAY = 5;
+/** Listings a day, and paid Featured launches a day. */
+/** Just list it days are limited; free launches are not (they need the badge). */
+export const LIST_PER_DAY = 5;
 export const FEATURED_PER_DAY = 3;
 /** How far ahead a launch day can be booked. */
 export const BOOK_AHEAD_DAYS = 365;
@@ -52,4 +53,4 @@ export const dayLabel = (day: string, opts: Intl.DateTimeFormatOptions = { weekd
   new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { ...opts, timeZone: "UTC" });
 
 /** Seats taken per day: free and featured. */
-export type DaySlots = { day: string; free: number; featured: number };
+export type DaySlots = { day: string; list: number; free: number; featured: number };

@@ -17,13 +17,13 @@ export const PLANS: Plan[] = [
     name: "Just list it",
     price: "Free",
     summary: "Your own page in the archive.",
-    points: ["A page for your product", "Pick a day: your link is followed from that day", "Reviewed by a person", "No badge needed"],
+    points: ["A page for your product", "Pick a day: your link is followed from that day", "Only 5 listings a day", "No badge needed"],
   },
   {
     name: "Free launch",
     price: "Free",
     summary: "A day on the launch board, for showing the badge.",
-    points: ["Everything in Just list it", "24 hours in “Launching today” on Launches", "Followed link from your launch day, while the badge stays", "Up to 5 free launches a day", "Needs the UIArchives badge on your site"],
+    points: ["Everything in Just list it", "24 hours in “Launching today” on Launches", "Followed link from your launch day, while the badge stays", "No daily limit", "Needs the UIArchives badge on your site"],
   },
   {
     name: "Featured launch",

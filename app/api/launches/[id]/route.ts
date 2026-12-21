@@ -39,7 +39,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   // Every plan picks a day: the link to their site is followed from that day on.
   if (!isDay(day) || day <= today() || day > addDays(today(), BOOK_AHEAD_DAYS)) return fail("Pick a day from tomorrow on.");
-  if (plan !== "list" && !(await hasSeat(day, plan, id))) return fail("That day just filled up. Pick another one.", 409);
+  if (plan !== "free" && !(await hasSeat(day, plan, id))) return fail("That day just filled up. Pick another one.", 409);
 
   if (body.action === "plan") {
     if (plan === "featured" && launch.payment_status !== "paid") return fail("Featured launches are paid at checkout.");

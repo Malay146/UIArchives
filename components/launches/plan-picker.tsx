@@ -7,7 +7,7 @@ import { LaunchCalendar } from "./launch-calendar";
 import { CheckGlyph18 } from "@/components/icons";
 import { Glow, Spark } from "@/components/site/spotlight";
 import { track } from "@/lib/analytics";
-import { FEATURED_PER_DAY, FREE_PER_DAY, PRICES, dayLabel, today, usd, type DaySlots, type LaunchPlan } from "@/lib/launch-rules";
+import { FEATURED_PER_DAY, LIST_PER_DAY, PRICES, dayLabel, today, usd, type DaySlots, type LaunchPlan } from "@/lib/launch-rules";
 
 export type PlanPickerProps = {
   id: string;
@@ -37,13 +37,13 @@ const PLANS: { key: LaunchPlan; name: string; price: string; points: string[]; n
     key: "free",
     name: "Free launch",
     price: "Free",
-    points: ["24 hours on the launch board", `Shared with up to ${FREE_PER_DAY} free launches`, "A followed link from your launch day, while the badge stays", "Needs our badge on your site"],
+    points: ["24 hours on the launch board", "Any day from tomorrow, no daily limit", "A followed link from your launch day, while the badge stays", "Needs our badge on your site"],
   },
   {
     key: "list",
     name: "Just list it",
     price: "Free",
-    points: ["Your page in the directory", "A followed link from the day you pick", "Not on the launch board, no badge"],
+    points: ["Your page in the directory", "A followed link from the day you pick", `Only ${LIST_PER_DAY} listings a day`, "Not on the launch board, no badge"],
   },
 ];
 
@@ -57,9 +57,9 @@ const away = (d: string) => {
 
 export function PlanPicker(p: PlanPickerProps) {
   const firstOpen = (plan: LaunchPlan) =>
-    plan === "list"
+    plan === "free"
       ? (p.slots[0]?.day ?? null)
-      : (p.slots.find((s) => (plan === "featured" ? s.featured < FEATURED_PER_DAY : s.free < FREE_PER_DAY))?.day ?? null);
+      : (p.slots.find((s) => (plan === "featured" ? s.featured < FEATURED_PER_DAY : s.list < LIST_PER_DAY))?.day ?? null);
 
   const [plan, setPlan] = useState<LaunchPlan>(p.paid ? "featured" : p.plan === "list" && !p.day ? "featured" : p.plan);
   const [day, setDay] = useState<string | null>(p.day ?? firstOpen(p.plan === "list" ? "featured" : p.plan));
@@ -83,13 +83,13 @@ export function PlanPicker(p: PlanPickerProps) {
     setPlan(k);
     setError("");
     track("launch_plan_viewed", { plan: k });
-    if (k === "list") {
-      if (!day) setDay(firstOpen("list"));
+    if (k === "free") {
+      if (!day) setDay(firstOpen("free"));
       return;
     }
     const full = (d: string | null) => {
       const s = p.slots.find((x) => x.day === d);
-      return !s || (k === "featured" ? s.featured >= FEATURED_PER_DAY : s.free >= FREE_PER_DAY);
+      return !s || (k === "featured" ? s.featured >= FEATURED_PER_DAY : s.list >= LIST_PER_DAY);
     };
     if (full(day)) setDay(firstOpen(k));
   };
@@ -195,7 +195,7 @@ export function PlanPicker(p: PlanPickerProps) {
         </section>
   );
 
-  const seatsFor = (s: DaySlots) => (plan === "featured" ? { taken: s.featured, total: FEATURED_PER_DAY } : { taken: s.free, total: FREE_PER_DAY });
+  const seatsFor = (s: DaySlots) => (plan === "featured" ? { taken: s.featured, total: FEATURED_PER_DAY } : { taken: s.list, total: LIST_PER_DAY });
   const needBadge = plan === "free" && badge !== "found";
   const cta =
     plan === "featured" && !p.paid ? `Pay ${usd(PRICES.featured)} and book` : plan === "free" ? "Book free launch" : plan === "featured" ? "Save day" : "List it";
@@ -286,8 +286,10 @@ export function PlanPicker(p: PlanPickerProps) {
           </h2>
           <p className="mb-4 text-fg-2">
             {plan === "list"
-              ? "Your link to your site is followed from this day (UTC). Any day from tomorrow."
-              : `Launch days run midnight to midnight UTC. Dots show ${plan === "featured" ? "Featured" : "free"} spots left.`}
+              ? `Your link to your site is followed from this day (UTC). Only ${LIST_PER_DAY} listings a day: dots show spots left.`
+              : plan === "free"
+                ? "Launch days run midnight to midnight UTC. Free launches have no daily limit."
+                : "Launch days run midnight to midnight UTC. Dots show Featured spots left."}
           </p>
           {needBadge && (
             <p className="mb-3 rounded-lg bg-hover px-4 py-3 text-fg-2">
@@ -298,7 +300,7 @@ export function PlanPicker(p: PlanPickerProps) {
               and pick a day now.
             </p>
           )}
-          <LaunchCalendar slots={p.slots} value={day} onChange={setDay} seats={seatsFor} disabled={needBadge} unlimited={plan === "list"} />
+          <LaunchCalendar slots={p.slots} value={day} onChange={setDay} seats={seatsFor} disabled={needBadge} unlimited={plan === "free"} />
         </section>
       )}
 
