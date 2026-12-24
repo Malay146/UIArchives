@@ -11,8 +11,14 @@
 //   local rows are replaced. Local-only rows are kept, never deleted.
 // - Every /media/<key> the production rows reference that local KV lacks is
 //   downloaded from uiarchives.com and stored in local KV with its type.
-// Only the items table is pulled; passkeys, email codes and logs stay local.
-import { execFileSync } from "node:child_process";
+// - Launch details, sponsors and badge verifications are pulled too, so the
+//   Launches pages match the live site (--section launches: launch details
+//   only; any other --section: items only).
+// - Payment and checkout ids and makers' secret tokens are NOT copied: a local
+//   reject must never refund a real payment. Tokens get a random local value.
+// Passkeys, email codes, webhook events and logs are never pulled.
+import { execFileSync, spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { copyFileSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -25,6 +31,22 @@ const DB_NAME = "uiarchives";
 const LOCAL_KV = "MEDIA-uiarchives";
 const D1_DIR = ".cloudflare/state/v3/d1/miniflare-D1DatabaseObject";
 const COLS = ["id", "section", "status", "source", "origin", "data", "dedupe_key", "submitter_name", "submitter_email", "review_note", "created_at", "reviewed_at"];
+
+// Every column except the secrets described above (payment_id, checkout_id, token).
+const EXTRA = [
+  {
+    table: "launches", unique: ["item_id", "slug"], token: true, section: "launches",
+    cols: ["item_id", "slug", "plan", "launch_date", "badge_found_at", "badge_checked_at", "badge_misses", "payment_status", "amount", "paid_at", "created_at", "updated_at"],
+  },
+  {
+    table: "sponsors", unique: ["id"], token: true,
+    cols: ["id", "spot", "status", "week_start", "title", "url", "tagline", "logo", "name", "email", "amount", "paid_at", "review_note", "created_at", "reviewed_at"],
+  },
+  {
+    table: "badge_verifications", unique: ["path"],
+    cols: ["path", "site", "verified_at", "first_verified_at", "checked_at", "misses"],
+  },
+].filter((t) => !SECTION || t.section === SECTION);
 
 const cf = (args) => execFileSync("npx", ["cf", ...args], { encoding: "utf8", maxBuffer: 256 << 20 });
 const json = (s) => JSON.parse(s.slice(s.search(/[[{]/), Math.max(s.lastIndexOf("]"), s.lastIndexOf("}")) + 1));
@@ -45,23 +67,51 @@ const localIds = new Set(local.map((r) => r.id));
 const added = remote.filter((r) => !byKey.has(`${r.section}|${r.dedupe_key}`) && !localIds.has(r.id)).length;
 console.log(`${SECTION ? `[${SECTION}] ` : ""}Production: ${remote.length} items. Local: ${local.length}. New locally: ${added}, replaced: ${remote.length - added}.`);
 
+for (const t of EXTRA) {
+  t.rows = json(cf(["d1", "query", dbId, "--sql", `SELECT ${t.cols.join(",")} FROM ${t.table}`]))[0].results;
+  const n = sqlite(localDb, `SELECT count(*) n FROM ${t.table}`)[0].n;
+  console.log(`${t.table}: ${t.rows.length} in production, ${n} locally.`);
+}
+
 // ---------------------------------------------------------------- media
 const tmp = mkdtempSync(join(tmpdir(), "uia-pull-"));
-const listed = json(cf(["kv", "keys", "list", "--local", "--namespace-id", LOCAL_KV]));
-const have = new Set((Array.isArray(listed) ? listed : listed.result ?? []).map((k) => k.name));
-const keys = [...new Set(remote.flatMap((r) => [...r.data.matchAll(/\/media\/([^"\\\s]+)/g)].map((m) => m[1])))];
+// The list comes 1000 keys at a time. Stopping at the first page makes the rest
+// look missing, and they'd be downloaded again on every run. The cursor is
+// printed on a "result_info:" line, on stderr or stdout.
+const have = new Set();
+for (let cursor = ""; ; ) {
+  const args = ["cf", "kv", "keys", "list", "--local", "--namespace-id", LOCAL_KV, ...(cursor ? ["--cursor", cursor] : [])];
+  const run = spawnSync("npx", args, { encoding: "utf8", maxBuffer: 256 << 20 });
+  if (run.status !== 0) throw new Error(`Could not list local media: ${run.stderr}`);
+  const infoLine = /^result_info:.*$/m;
+  const page = json(run.stdout.replace(infoLine, ""));
+  for (const k of Array.isArray(page) ? page : page.result ?? []) have.add(k.name);
+  const info = `${run.stdout}\n${run.stderr}`.match(infoLine)?.[0];
+  const next = info ? JSON.parse(info.slice("result_info:".length)).cursor : page.result_info?.cursor;
+  if (!next || next === cursor) break;
+  cursor = next;
+}
+const keys = [...new Set([...remote.map((r) => r.data), ...EXTRA.flatMap((t) => t.rows.map((r) => r.logo ?? ""))]
+  .flatMap((text) => [...text.matchAll(/\/media\/([^"\\\s]+)/g)].map((m) => m[1])))];
 const missing = keys.filter((k) => !have.has(k));
 console.log(`Media: ${keys.length} referenced, ${missing.length} missing locally.`);
 
 let failed = 0;
-for (const key of missing) {
-  const res = await fetch(`${SITE}/media/${key}`);
-  if (!res.ok) { console.error(`  ✗ ${key}: HTTP ${res.status} on production`); failed++; continue; }
-  const type = (res.headers.get("content-type") ?? "application/octet-stream").split(";")[0];
-  const file = join(tmp, key.replaceAll("/", "_"));
-  writeFileSync(file, Buffer.from(await res.arrayBuffer()));
-  if (!DRY) cf(["kv", "keys", "put", key, "--local", "--namespace-id", LOCAL_KV, "--file", file, "--metadata", JSON.stringify({ contentType: type })]);
-  console.log(`  ↓ ${key}`);
+// Download 8 at a time; local KV writes stay one by one (they share a database).
+for (let i = 0; !DRY && i < missing.length; i += 8) {
+  const files = await Promise.all(missing.slice(i, i + 8).map(async (key) => {
+    const res = await fetch(`${SITE}/media/${key}`, { signal: AbortSignal.timeout(60_000) });
+    if (!res.ok) { console.error(`  ✗ ${key}: HTTP ${res.status} on production`); failed++; return null; }
+    const type = (res.headers.get("content-type") ?? "application/octet-stream").split(";")[0];
+    const file = join(tmp, key.replaceAll("/", "_"));
+    writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+    return { key, type, file };
+  }));
+  for (const f of files) {
+    if (!f) continue;
+    cf(["kv", "keys", "put", f.key, "--local", "--namespace-id", LOCAL_KV, "--file", f.file, "--metadata", JSON.stringify({ contentType: f.type })]);
+    console.log(`  ↓ ${f.key}`);
+  }
 }
 
 // ---------------------------------------------------------------- rows
@@ -80,8 +130,19 @@ for (const r of remote) {
   stmts.push(`DELETE FROM items WHERE id = ${lit(r.id)};`);
   stmts.push(`INSERT INTO items (${COLS.join(",")}) VALUES (${COLS.map((c) => lit(r[c])).join(",")});`);
 }
+for (const t of EXTRA) {
+  const cols = t.token ? [...t.cols, "token"] : t.cols;
+  for (const r of t.rows) {
+    const row = t.token ? { ...r, token: randomUUID().replaceAll("-", "") } : r;
+    stmts.push(`DELETE FROM ${t.table} WHERE ${t.unique.map((c) => `${c} = ${lit(r[c])}`).join(" OR ")};`);
+    stmts.push(`INSERT INTO ${t.table} (${cols.join(",")}) VALUES (${cols.map((c) => lit(row[c])).join(",")});`);
+  }
+}
+// Launch details whose item was replaced by production's copy under another id.
+if (EXTRA.some((t) => t.table === "launches")) stmts.push("DELETE FROM launches WHERE item_id NOT IN (SELECT id FROM items);");
 stmts.push("COMMIT;");
-execFileSync("sqlite3", [localDb], { input: stmts.join("\n"), maxBuffer: 256 << 20 });
+execFileSync("sqlite3", ["-bail", localDb], { input: stmts.join("\n"), maxBuffer: 256 << 20 });
 
 const counts = sqlite(localDb, "SELECT status, count(*) n FROM items GROUP BY 1").map((r) => `${r.status} ${r.n}`).join(", ");
-console.log(`Done. Local items now: ${counts}.${failed ? ` ${failed} media file(s) could not be fetched.` : ""}`);
+const extras = EXTRA.map((t) => `${t.table} ${sqlite(localDb, `SELECT count(*) n FROM ${t.table}`)[0].n}`).join(", ");
+console.log(`Done. Local items now: ${counts}.${extras ? ` Also: ${extras}.` : ""}${failed ? ` ${failed} media file(s) could not be fetched.` : ""}`);
