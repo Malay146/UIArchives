@@ -38,7 +38,10 @@ export default async function Page() {
 
   // Launches carry their plan, day and payment into the queue.
   const all = [...pending, ...approved, ...rejected];
-  const details = await launchDetails(all.filter((i) => i.section === "launches").map((i) => i.id)).catch(() => ({}) as Awaited<ReturnType<typeof launchDetails>>);
+  const details = await launchDetails(all.filter((i) => i.section === "launches").map((i) => i.id)).catch((e) => {
+    console.error("Launch details failed to load", e);
+    return {} as Awaited<ReturnType<typeof launchDetails>>;
+  });
   const withLaunch = <T extends { id: string }>(list: T[]) => list.map((i) => (details[i.id] ? { ...i, launch: details[i.id] } : i));
 
   return (

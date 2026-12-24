@@ -1,7 +1,7 @@
-import { recheckVerified } from "@/lib/server/verified";
+import { markFound, recheckVerified } from "@/lib/server/verified";
 import { env } from "@/lib/server/env";
 import { same } from "@/lib/server/auth";
-import { findBadge, updateLaunch, type LaunchRow } from "@/lib/server/launches";
+import { checkBadge, updateLaunch, type LaunchRow } from "@/lib/server/launches";
 import { layout, sendMailLater } from "@/lib/server/email";
 import { dayLabel, today } from "@/lib/launch-rules";
 
@@ -16,20 +16,29 @@ export async function POST(req: Request) {
   if (!env.SESSION_SECRET || !same(auth, `Bearer ${env.SESSION_SECRET}`)) return new Response("Unauthorized", { status: 401 });
 
   const { results } = await env.DB.prepare(
-    `SELECT l.*, i.data, i.submitter_email, i.submitter_name FROM launches l JOIN items i ON i.id = l.item_id
+    `SELECT l.*, i.status, i.data, i.submitter_email, i.submitter_name FROM launches l JOIN items i ON i.id = l.item_id
      WHERE l.plan = 'free' AND l.launch_date >= ? AND i.status != 'rejected'`,
   )
     .bind(today())
-    .all<LaunchRow & { data: string; submitter_email: string | null; submitter_name: string | null }>();
+    .all<LaunchRow & { status: string; data: string; submitter_email: string | null; submitter_name: string | null }>();
 
   let kept = 0;
   let missed = 0;
+  let unread = 0;
   let released = 0;
   for (const l of results) {
     const data = JSON.parse(l.data) as { url?: string; title?: string };
-    if (await findBadge(String(data.url ?? ""), `/launches/${l.slug}`)) {
+    const check = await checkBadge(String(data.url ?? ""), `/launches/${l.slug}`);
+    if (check.found) {
       await updateLaunch(l.item_id, { badge_found_at: Date.now(), badge_checked_at: Date.now(), badge_misses: 0 });
+      // Public launches show as Verified, and stay checked weekly after their day.
+      if (l.status === "approved") await markFound(`/launches/${l.slug}`, String(data.url ?? ""), l.item_id);
       kept++;
+      continue;
+    }
+    // A site we couldn't read says nothing about the badge: never release a day over it.
+    if (check.blocked !== undefined) {
+      unread++;
       continue;
     }
     // A second miss counts only on a different day from the first.
@@ -57,5 +66,5 @@ export async function POST(req: Request) {
   }
   // Weekly re-check of Verified marks on every listing.
   const verified = await recheckVerified();
-  return Response.json({ checked: results.length, kept, missed, released, verified });
+  return Response.json({ checked: results.length, kept, missed, unread, released, verified });
 }

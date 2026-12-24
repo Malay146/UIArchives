@@ -1,5 +1,5 @@
 import { env } from "./env";
-import { findBadge, getLaunchRow, updateLaunch } from "./launches";
+import { blockedMessage, checkBadge, getLaunchRow, updateLaunch } from "./launches";
 import { getItem } from "./db";
 import { resourcesWithSlugs } from "./items";
 import { isSocial } from "@/types/resource";
@@ -74,7 +74,7 @@ export async function markFound(path: string, site: string, launchId?: string) {
   if (id && (await getLaunchRow(id))) await updateLaunch(id, { badge_found_at: now, badge_checked_at: now, badge_misses: 0 });
 }
 
-export type VerifyResult = { found: boolean; cached?: boolean };
+export type VerifyResult = { found: boolean; /** Why the site couldn't be read, in words. */ blocked?: string; cached?: boolean };
 
 /**
  * "Verify my badge": check the listing's site now. A miss here never removes
@@ -87,7 +87,7 @@ export async function verifyListing(path: string): Promise<VerifyResult | null> 
   const prev = await env.DB.prepare("SELECT * FROM badge_verifications WHERE path = ?").bind(path).first<Row>();
   if (prev && Date.now() - prev.checked_at < COOLDOWN) return { found: prev.verified_at !== null, cached: true };
 
-  const found = await findBadge(target.site, path);
+  const { found, blocked } = await checkBadge(target.site, path);
   if (found) {
     await markFound(path, target.site, target.launchId);
   } else {
@@ -98,7 +98,7 @@ export async function verifyListing(path: string): Promise<VerifyResult | null> 
       .bind(path, target.site, Date.now())
       .run();
   }
-  return { found };
+  return { found, ...(blocked === undefined ? {} : { blocked: blockedMessage(blocked) }) };
 }
 
 /**
@@ -126,8 +126,15 @@ export async function recheckVerified(limit = 40) {
       lapsed++;
       continue;
     }
-    if (await findBadge(target.site, r.path)) {
+    const check = await checkBadge(target.site, r.path);
+    if (check.found) {
       await markFound(r.path, target.site, target.launchId);
+      kept++;
+      continue;
+    }
+    // Bot protection hid the site from us: that isn't a missing badge. Try again next week.
+    if (check.blocked === 401 || check.blocked === 403 || check.blocked === 429) {
+      await env.DB.prepare("UPDATE badge_verifications SET checked_at = ? WHERE path = ?").bind(now, r.path).run();
       kept++;
       continue;
     }
@@ -138,7 +145,11 @@ export async function recheckVerified(limit = 40) {
     await env.DB.prepare("UPDATE badge_verifications SET checked_at = ?, misses = ?, verified_at = ? WHERE path = ?")
       .bind(now, lapse ? 0 : misses, lapse ? null : r.verified_at, r.path)
       .run();
-    if (lapse) lapsed++;
+    if (lapse) {
+      // A free launch's link is followed only while the badge stays.
+      if (target.launchId) await updateLaunch(target.launchId, { badge_misses: 2, badge_checked_at: now });
+      lapsed++;
+    }
   }
   return { checked: results.length, kept, lapsed };
 }

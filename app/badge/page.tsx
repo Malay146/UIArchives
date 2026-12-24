@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "Do I need the badge to stay listed?",
-    a: "No. Resource listings get a followed link with or without the badge. Launches get a followed link from their day: Just list it needs no badge, and a free launch keeps its followed link while the badge is on the maker's site.",
+    a: "No. Resource listings get a followed link with or without the badge. A free launch needs the badge: its link is followed from its launch day while the badge is on the maker's site. A Featured launch needs no badge.",
   },
   {
     q: "Where does the badge link to?",
@@ -93,7 +93,7 @@ export default async function Page({ searchParams }: Props) {
         <section className="mt-12" aria-labelledby="launch">
           <h2 id="launch" className="mb-1 text-fg-3">Not listed yet?</h2>
           <p className="mb-4 max-w-[62ch] text-fg-2">
-            Launch it. With the badge on your site, a launch day is free. Or skip the badge and the wait with a Featured launch.
+            Launch it. With the badge on your site, a launch day is free. Or skip the badge with a Featured launch.
           </p>
           <PlanTeaser />
         </section>

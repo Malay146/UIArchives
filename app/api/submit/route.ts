@@ -94,10 +94,10 @@ export async function POST(req: Request) {
     {
       to: email,
       subject: `${title} is in the launch queue`,
-      text: `Hi ${name},\n\nThanks for launching “${title}” on UIArchives. A person reviews every launch, and we'll email you once it's been looked at.\n\nChoose or change your launch day here (keep this link private):\n${env.SITE_URL}${next}\n\n— UIArchives`,
+      text: `Hi ${name},\n\nThanks for launching “${title}” on UIArchives. A person reviews every launch, and we'll email you once it's been looked at.\n\nIf you haven't picked your plan and launch day yet, do it here. You can change the day later too (keep this link private):\n${env.SITE_URL}${next}\n\n— UIArchives`,
       html: layout(`Thanks, ${name}.`, [
         `“${title}” is in the launch queue. A person reviews every launch, and we'll email you once it's been looked at.`,
-        "You can choose or change your launch day any time from the link below. Keep it private: it's your key to this launch.",
+        "If you haven't picked your plan and launch day yet, do it from the link below. You can change the day later too. Keep the link private: it's your key to this launch.",
       ], { href: `${env.SITE_URL}${next}`, label: "Manage your launch" }),
     },
     ...(env.ADMIN_EMAIL

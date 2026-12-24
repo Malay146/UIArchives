@@ -8,7 +8,7 @@ import { LaunchList, LaunchSheetProvider } from "@/components/launches/launch-ca
 import { SponsorSlot } from "@/components/sponsor/sponsor-slot";
 import { PlanTeaser } from "@/components/launches/plan-teaser";
 import { boardOrder, publicLaunches, slotsBetween } from "@/lib/server/launches";
-import { LIST_PER_DAY, PRICES, addDays, dayLabel, today, usd } from "@/lib/launch-rules";
+import { FEATURED_PER_DAY, PRICES, addDays, dayLabel, today, usd } from "@/lib/launch-rules";
 import { JsonLd, collectionPage } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -27,7 +27,7 @@ export default async function Page() {
   const recent = all.filter((l) => l.day && l.day < day && l.day >= addDays(day, -30));
   const listed = all.filter((l) => !l.day);
   const [tomorrowSeats] = await slotsBetween(addDays(day, 1), 1);
-  const listLeft = Math.max(0, LIST_PER_DAY - (tomorrowSeats?.list ?? 0));
+  const featuredLeft = Math.max(0, FEATURED_PER_DAY - (tomorrowSeats?.featured ?? 0));
 
   // Group upcoming by day, soonest first.
   const days = [...new Set(upcoming.map((l) => l.day!))].sort();
@@ -58,8 +58,8 @@ export default async function Page() {
             blurb="New tools for people who make interfaces, launched by the people who made them. Every launch gets its own page and a link to its site."
             facts={[
               { label: "Launched", value: all.filter((l) => l.day && l.day <= day).length },
-              { label: "Listed", value: listed.length },
-              { label: "List spots tomorrow", value: `${listLeft} of ${LIST_PER_DAY}` },
+              { label: "Products", value: all.length },
+              { label: "Featured spots tomorrow", value: `${featuredLeft} of ${FEATURED_PER_DAY}` },
             ]}
           >
             <Link
@@ -131,9 +131,9 @@ export default async function Page() {
               </section>
             )}
 
-<section aria-labelledby="launch-yours" className="xl:hidden">
+            <section aria-labelledby="launch-yours" className="xl:hidden">
               <h2 id="launch-yours" className="mb-1 font-medium">Launch yours</h2>
-              <p className="mb-4 text-fg-2">Every launch gets its own page, and a followed link from its day. Pick how you want to launch.</p>
+              <p className="mb-4 text-fg-2">Every launch gets its own page and a link to its site. Pick how you want to launch.</p>
               <PlanTeaser />
             </section>
           </div>
@@ -144,7 +144,7 @@ export default async function Page() {
           <aside aria-labelledby="launch-yours-side" className="hidden xl:block">
             <div className="sticky top-[calc(var(--header-h)+24px)]">
               <h2 id="launch-yours-side" className="mb-1 font-medium">Launch yours</h2>
-              <p className="mb-4 text-fg-2">Every launch gets its own page, and a followed link from its day.</p>
+              <p className="mb-4 text-fg-2">Every launch gets its own page and a link to its site.</p>
               <PlanTeaser stacked />
             </div>
           </aside>

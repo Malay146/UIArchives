@@ -1,3 +1,5 @@
+import { FEATURED_PER_DAY } from "@/lib/launch-rules";
+
 /**
  * Facts shared by the pricing, terms, privacy and refund pages.
  * Change a price or the contact address here and every page follows.
@@ -7,30 +9,24 @@ export const LEGAL = {
   country: "India",
   /** Public support address, shown on every policy page. */
   email: "mmp140694@gmail.com",
-  updated: "2026-12-21",
+  updated: "2026-12-24",
 };
 
 export type Plan = { name: string; price: string; period?: string; summary: string; points: string[] };
 
 export const PLANS: Plan[] = [
   {
-    name: "Just list it",
-    price: "Free",
-    summary: "Your own page in the archive.",
-    points: ["A page for your product", "Pick a day: your link is followed from that day", "Only 5 listings a day", "No badge needed"],
-  },
-  {
     name: "Free launch",
     price: "Free",
     summary: "A day on the launch board, for showing the badge.",
-    points: ["Everything in Just list it", "24 hours in “Launching today” on Launches", "Followed link from your launch day, while the badge stays", "No daily limit", "Needs the UIArchives badge on your site"],
+    points: ["Your own page on UIArchives", "24 hours in “Launching today” on Launches", "Followed link from your launch day, while the badge stays", "No daily limit", "Needs the UIArchives badge on your site"],
   },
   {
     name: "Featured launch",
     price: "$9",
     period: "one-time",
-    summary: "Your day, at the top, without the wait.",
-    points: ["Everything in Free launch", "Pinned first on its day, labelled Featured", "Any open day from tomorrow", "No badge needed"],
+    summary: "Your day, at the top, without the badge.",
+    points: ["Your own page on UIArchives", "24 hours in “Launching today”, pinned first and labelled Featured", "Link to your site, marked sponsored", `Only ${FEATURED_PER_DAY} a day, any open day from tomorrow`, "No badge needed"],
   },
 ];
 

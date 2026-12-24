@@ -63,7 +63,7 @@ function PlanPill({ l }: { l: LaunchInfo }) {
   return (
     <span className={`shrink-0 rounded-[4px] px-1.5 py-px text-[12px] font-medium ${tone}`}>
       {l.planLabel}
-      {l.day ? ` · ${dayText(l.day)}` : " · no day"}
+      {l.day ? ` · ${dayText(l.day)}` : l.plan === "list" ? "" : " · no day"}
       {l.plan === "featured" && l.payment === "paid" ? " · paid" : ""}
     </span>
   );
@@ -521,7 +521,7 @@ function LaunchDetails({ l }: { l: LaunchInfo }) {
         {l.seats && (
           <SheetRow label="Booked that day">
             {l.seats.total
-              ? `${l.seats.used} of ${l.seats.total} ${l.plan === "list" ? "listings" : "Featured"}`
+              ? `${l.seats.used} of ${l.seats.total} Featured`
               : `${l.seats.used} free launches (no limit)`}
           </SheetRow>
         )}

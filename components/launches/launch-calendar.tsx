@@ -38,8 +38,7 @@ type Props = {
   onChange: (day: string) => void;
   /** Seats per day, and how many are taken, for the plan being booked. */
   seats: (s: DaySlots) => { taken: number; total: number };
-  disabled?: boolean;
-  /** Every day is open and no spots are shown (Just list it has no daily limit). */
+  /** Every day is open and no spots are shown (free launches have no daily limit). */
   unlimited?: boolean;
 };
 
@@ -48,7 +47,7 @@ type Props = {
  * side on wide screens; jump by arrow, by month list, or to the soonest open
  * day. Arrow keys move between days like any date grid.
  */
-export function LaunchCalendar({ slots, value, onChange, seats, disabled, unlimited }: Props) {
+export function LaunchCalendar({ slots, value, onChange, seats, unlimited }: Props) {
   const byDay = useMemo(() => new Map(slots.map((s) => [s.day, s])), [slots]);
   const first = slots[0]?.day ?? value ?? "";
   const last = slots[slots.length - 1]?.day ?? first;
@@ -157,7 +156,7 @@ export function LaunchCalendar({ slots, value, onChange, seats, disabled, unlimi
   };
 
   return (
-    <div ref={root} inert={disabled || undefined} className={`transition-opacity ${disabled ? "opacity-35" : ""}`}>
+    <div ref={root}>
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <div className="flex items-center">
           <button
@@ -206,14 +205,16 @@ export function LaunchCalendar({ slots, value, onChange, seats, disabled, unlimi
             Soonest open: {dayLabel(soonest, { month: "short", day: "numeric" })}
           </button>
         )}
-        <span className="ml-auto hidden items-center gap-3 text-[12px] text-fg-3 sm:flex">
-          <span className="flex items-center gap-1.5">
-            <span className="size-[5px] rounded-full bg-[var(--tint)]" /> Spot open
+        {!unlimited && (
+          <span className="ml-auto hidden items-center gap-3 text-[12px] text-fg-3 sm:flex">
+            <span className="flex items-center gap-1.5">
+              <span className="size-[5px] rounded-full bg-[var(--tint)]" /> Spot open
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="size-[5px] rounded-full bg-fg-3/30" /> Taken
+            </span>
           </span>
-          <span className="flex items-center gap-1.5">
-            <span className="size-[5px] rounded-full bg-fg-3/30" /> Taken
-          </span>
-        </span>
+        )}
       </div>
       <div className="grid gap-8 md:grid-cols-2">
         {grid(month)}

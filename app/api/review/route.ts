@@ -6,7 +6,8 @@ import { resourceMedia } from "@/lib/server/enrich";
 import { layout, sendMailLater } from "@/lib/server/email";
 import { SECTION_SCHEMAS, dedupeKey, validate } from "@/lib/section-schemas";
 import { itemPath, resourcesWithSlugs } from "@/lib/server/items";
-import { getLaunchRow, updateLaunch } from "@/lib/server/launches";
+import { getLaunchRow, isOldListing, updateLaunch } from "@/lib/server/launches";
+import { markFound } from "@/lib/server/verified";
 import { badgeSnippet } from "@/lib/badge";
 import { refund } from "@/lib/server/dodo";
 import { dayLabel } from "@/lib/launch-rules";
@@ -66,6 +67,10 @@ export async function POST(req: Request) {
   // A rejected launch that was paid for is refunded in full, straight away.
   const launch = item.section === "launches" ? await getLaunchRow(item.id) : null;
   let refunded = false;
+  // The badge was found before the page was public: it shows as Verified from now on.
+  if (launch && body.action === "approve" && launch.badge_found_at && launch.badge_misses === 0) {
+    await markFound(`/launches/${launch.slug}`, String(data.url ?? ""), item.id);
+  }
   if (launch && body.action === "reject" && launch.payment_status === "paid" && launch.payment_id) {
     try {
       await refund(launch.payment_id, "Launch not approved");
@@ -84,21 +89,22 @@ export async function POST(req: Request) {
     if (launch && body.action === "approve") {
       const href = `${env.SITE_URL}/launches/${launch.slug}`;
       const manage = `${env.SITE_URL}/launches/plan/${item.id}?t=${launch.token}`;
-      const live = launch.plan !== "list" && launch.launch_date;
-      const listNote = launch.launch_date
+      // A Featured day counts only once it's paid.
+      const live = !!launch.launch_date && (launch.plan === "free" || (launch.plan === "featured" && launch.payment_status === "paid"));
+      const listNote = isOldListing(launch) && launch.launch_date
         ? `The link to your site is followed from ${dayLabel(launch.launch_date, { weekday: "long", month: "long", day: "numeric" })}.`
-        : "Pick a day and the link to your site is followed from then. Add our badge and you can take a free launch day instead.";
+        : "It doesn't have a launch day yet: pick one to appear in Launching today. It's free with our badge on your site, or go Featured without it.";
       const when = live ? dayLabel(launch.launch_date!, { weekday: "long", month: "long", day: "numeric" }) : "";
       sendMailLater({
         to: item.submitter_email,
-        subject: live ? `${title} is approved — launching ${when}` : `${title} is live on UIArchives`,
-        text: `Hi ${name},\n\n“${title}” was approved.${live ? ` It launches on ${when} (UTC)${launch.plan === "featured" ? ", pinned first as Featured" : ""}.` : ` Its page is live now. ${listNote}`}${note ? `\n\nNote: ${note}` : ""}\n\nYour page: ${href}\n${live ? "" : `Pick or change your day, or launch it: ${manage}\n`}\nYour badge (light and dark): ${href}#badge\nOr paste this into your site's footer:\n${badgeSnippet(href, "light")}\n\n— UIArchives`,
+        subject: live ? `${title} is approved — launching ${when}` : `${title} is approved — pick its launch day`,
+        text: `Hi ${name},\n\n“${title}” was approved.${live ? ` It launches on ${when} (UTC)${launch.plan === "featured" ? ", pinned first as Featured" : ""}.` : ` Its page is live now. ${listNote}`}${note ? `\n\nNote: ${note}` : ""}\n\nYour page: ${href}\n${live ? "" : `Pick your launch day: ${manage}\n`}\nYour badge (light and dark): ${href}#badge\nOr paste this into your site's footer:\n${badgeSnippet(href, "light")}\n\n— UIArchives`,
         html: layout(`“${title}” is approved.`, [
           live
             ? `It launches on ${when} (UTC)${launch.plan === "featured" ? ", pinned first as Featured" : ""}. Your page is ready now.`
             : `Its page is live now. ${listNote}`,
           ...(note ? [note] : []),
-        ], { href, label: "View your page" }, { href: `${href}#badge`, snippet: badgeSnippet(href, "light") }),
+        ], live ? { href, label: "View your page" } : { href: manage, label: "Pick your launch day" }, { href: `${href}#badge`, snippet: badgeSnippet(href, "light") }),
       });
     } else if (launch) {
       sendMailLater({

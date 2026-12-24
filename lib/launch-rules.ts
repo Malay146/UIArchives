@@ -2,13 +2,18 @@
  * The rules of launching, shared by the pages, the API and the cron job.
  * Client-safe: no server imports.
  */
-export type LaunchPlan = "list" | "free" | "featured";
+/** The plans a maker can book. */
+export type BookablePlan = "free" | "featured";
+/**
+ * What the database holds. `list` means no launch day: a launch whose maker
+ * hasn't picked a plan yet, or a listing from the old "Just list it" plan
+ * (closed December 24, 2026). It can't be chosen any more.
+ */
+export type LaunchPlan = "list" | BookablePlan;
 export type SponsorSpot = "home" | "page";
 
-/** Listings a day, and paid Featured launches a day. */
-/** Just list it days are limited; free launches are not (they need the badge). */
-export const LIST_PER_DAY = 5;
-export const FEATURED_PER_DAY = 3;
+/** Paid Featured launches a day. Free launches have no daily limit (they need the badge). */
+export const FEATURED_PER_DAY = 5;
 /** How far ahead a launch day can be booked. */
 export const BOOK_AHEAD_DAYS = 365;
 /** The days shown at once in the day picker. */
@@ -52,5 +57,5 @@ export function mondayOnOrAfter(day: string) {
 export const dayLabel = (day: string, opts: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "numeric" }) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { ...opts, timeZone: "UTC" });
 
-/** Seats taken per day: free and featured. */
-export type DaySlots = { day: string; list: number; free: number; featured: number };
+/** Launches booked per day. */
+export type DaySlots = { day: string; free: number; featured: number };

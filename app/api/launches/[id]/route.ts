@@ -1,14 +1,14 @@
 import { markFound } from "@/lib/server/verified";
 import { env } from "@/lib/server/env";
-import { findBadge, getOwnLaunch, hasSeat, updateLaunch } from "@/lib/server/launches";
+import { blockedMessage, checkBadge, getOwnLaunch, hasFeaturedSeat, isOldListing, updateLaunch } from "@/lib/server/launches";
 import { createCheckout, paymentsEnabled } from "@/lib/server/dodo";
 import { captureServer } from "@/lib/server/analytics";
-import { BOOK_AHEAD_DAYS, addDays, isDay, today, type LaunchPlan } from "@/lib/launch-rules";
+import { BOOK_AHEAD_DAYS, addDays, isDay, today, type BookablePlan } from "@/lib/launch-rules";
 import { sameOrigin } from "@/lib/server/auth";
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
 
-type Body = { token?: string; action?: "plan" | "badge" | "checkout"; plan?: LaunchPlan; day?: string };
+type Body = { token?: string; action?: "plan" | "badge" | "checkout"; plan?: BookablePlan; day?: string };
 
 /**
  * The maker's side of a launch, authorised by the private token they got on
@@ -24,30 +24,40 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const url = String(launch.item.data.url ?? "");
 
   if (body.action === "badge") {
-    const found = await findBadge(url, `/launches/${launch.slug}`);
+    const { found, blocked } = await checkBadge(url, `/launches/${launch.slug}`);
     await updateLaunch(id, found ? { badge_found_at: Date.now(), badge_checked_at: Date.now(), badge_misses: 0 } : { badge_checked_at: Date.now() });
     // Shown as Verified once the launch is public.
     if (found && launch.item.status === "approved") await markFound(`/launches/${launch.slug}`, url, id);
     await captureServer("launch_badge_checked", { found, launch: launch.slug });
-    return Response.json({ found });
+    return Response.json({ found, ...(blocked === undefined ? {} : { blocked: blockedMessage(blocked) }) });
   }
 
   const day = body.day;
   const plan = body.plan;
-  if (plan !== "list" && plan !== "free" && plan !== "featured") return fail("Choose a plan.");
+  if (plan !== "free" && plan !== "featured") return fail("Choose a plan.");
   if (launch.payment_status === "paid" && plan !== "featured") return fail("This launch is already paid for. Write to us if you want a refund instead.");
 
-  // Every plan picks a day: the link to their site is followed from that day on.
+  // Both plans pick a day.
   if (!isDay(day) || day <= today() || day > addDays(today(), BOOK_AHEAD_DAYS)) return fail("Pick a day from tomorrow on.");
-  if (plan !== "free" && !(await hasSeat(day, plan, id))) return fail("That day just filled up. Pick another one.", 409);
+  if (plan === "featured" && !(await hasFeaturedSeat(day, id))) return fail("That day just filled up. Pick another one.", 409);
 
   if (body.action === "plan") {
     if (plan === "featured" && launch.payment_status !== "paid") return fail("Featured launches are paid at checkout.");
     if (plan === "free") {
       // The badge must be on their site now; the daily check keeps it honest.
-      const found = launch.badge_found_at || (await findBadge(url, `/launches/${launch.slug}`));
-      if (!found) return fail("We couldn't find the badge on your site yet. Add it, then press Check.");
-      if (!launch.badge_found_at) await updateLaunch(id, { badge_found_at: Date.now(), badge_checked_at: Date.now(), badge_misses: 0 });
+      // An earlier find doesn't count once a daily check has missed it.
+      const known = !!launch.badge_found_at && launch.badge_misses === 0;
+      const check = known ? { found: true } : await checkBadge(url, `/launches/${launch.slug}`);
+      if (!check.found) {
+        await updateLaunch(id, { badge_checked_at: Date.now() });
+        if (check.blocked !== undefined) {
+          const message = blockedMessage(check.blocked);
+          return Response.json({ error: "We couldn't open your site to check the badge. See the note under the badge code.", blocked: message }, { status: 400 });
+        }
+        return Response.json({ error: "We couldn't find the badge on your site yet. Add it, publish, then try again.", badge: "missing" }, { status: 400 });
+      }
+      if (!known) await updateLaunch(id, { badge_found_at: Date.now(), badge_checked_at: Date.now(), badge_misses: 0 });
+      if (launch.item.status === "approved") await markFound(`/launches/${launch.slug}`, url, id);
     }
     await updateLaunch(id, { plan, launch_date: day! });
     await captureServer("launch_plan_chosen", { plan, launch: launch.slug });
@@ -74,8 +84,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       console.error(checkout);
       return fail("We couldn't open the checkout. Please try again.", 502);
     }
-    // Hold the seat while they pay (see slotsBetween).
-    await updateLaunch(id, { plan: "featured", launch_date: day!, payment_status: "pending", checkout_id: checkout.sessionId });
+    // A booked free launch or an old listing keeps its plan, day and link until
+    // the payment succeeds (fulfil sets both), so an abandoned checkout costs
+    // it nothing. Anything else holds the seat while they pay (see slotsBetween).
+    const standing = isOldListing(launch) || (launch.plan === "free" && !!launch.launch_date);
+    await updateLaunch(id, {
+      ...(standing ? {} : { plan: "featured" as const, launch_date: day! }),
+      payment_status: "pending",
+      checkout_id: checkout.sessionId,
+    });
     await captureServer("launch_checkout_started", { launch: launch.slug });
     return Response.json({ url: checkout.url });
   }

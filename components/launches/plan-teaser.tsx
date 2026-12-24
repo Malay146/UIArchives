@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CheckGlyph18 } from "@/components/icons";
 import { Glow, SPOTLIGHT, Spark } from "@/components/site/spotlight";
 import { nextFeaturedDay, nextFreeDay } from "@/lib/server/launches";
-import { FEATURED_PER_DAY, LIST_PER_DAY, PRICES, dayLabel, today, usd } from "@/lib/launch-rules";
+import { FEATURED_PER_DAY, PRICES, dayLabel, today, usd } from "@/lib/launch-rules";
 
 const away = (d: string) => {
   const n = Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${today()}T00:00:00Z`)) / 86_400_000);
@@ -77,7 +77,7 @@ export async function PlanTeaser({ stacked = false, cta = true, className = "" }
         </div>
       </div>
       <p className="mt-3 text-[13px] text-fg-3">
-        Or just list it: a page, and a followed link from the day you pick, with only {LIST_PER_DAY} a day. No launch board, no badge. You choose after the first step.{" "}
+        You choose your plan and day after telling us about your product.{" "}
         <Link href="/pricing" className="link text-fg-2 hover:text-fg">
           Compare plans
         </Link>

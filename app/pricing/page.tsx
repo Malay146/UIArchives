@@ -47,14 +47,14 @@ export default function Page() {
       title="Pricing"
       lead={
         <>
-          Every product launched on UIArchives gets its own page, free, and a followed link from the day it picks. Pay only if you want to skip the
-          badge or be seen first. Prices are in US dollars and paid once: no subscriptions.
+          Launching is free with our badge on your site. Pay only if you want to skip the badge or be seen first. Either way your product gets its
+          own page and a launch day. Prices are in US dollars and paid once: no subscriptions.
         </>
       }
     >
       <section className="mt-10">
         <h2 className="mb-4 text-fg-3">Launch</h2>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           {PLANS.map((p) => (
             <PlanCard key={p.name} plan={p} highlight={p.name === "Featured launch"} />
           ))}

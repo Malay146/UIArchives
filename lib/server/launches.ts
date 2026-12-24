@@ -1,7 +1,8 @@
 import { env } from "./env";
 import { getItem, type Item } from "./db";
 import { slugify } from "@/lib/slug";
-import { BOOK_AHEAD_DAYS, FEATURED_PER_DAY, LIST_PER_DAY, PRICES, addDays, today, type DaySlots, type LaunchPlan } from "@/lib/launch-rules";
+import { BOOK_AHEAD_DAYS, FEATURED_PER_DAY, PRICES, addDays, today, type DaySlots, type LaunchPlan } from "@/lib/launch-rules";
+import { LEGAL } from "@/lib/legal";
 import type { ItemData } from "@/lib/section-schemas";
 
 /** A launch row joined with its product (the `items` row). */
@@ -55,8 +56,16 @@ export type PublicLaunch = {
 const DAY_REQUIRED_FROM = Date.UTC(2026, 11, 21, 12);
 
 /**
+ * A listing from the old "Just list it" plan: it has a listing day, or was
+ * made before days existed. It keeps its page and its followed link.
+ */
+export const isOldListing = (r: Pick<LaunchRow, "plan" | "launch_date" | "created_at">) =>
+  r.plan === "list" && (!!r.launch_date || r.created_at < DAY_REQUIRED_FROM);
+
+/**
  * When a launch's link is followed. Nothing is followed before its day:
- * - Just list it: followed from the day the maker picked.
+ * - Old listings: followed from the day the maker picked, as promised then.
+ * - No plan picked yet: not followed.
  * - Free launch: followed from its launch day, while our badge is on their site.
  * - Featured: paid, so marked sponsored, as Google requires for paid links.
  */
@@ -66,8 +75,7 @@ export function linkRel(r: Pick<LaunchRow, "plan" | "launch_date" | "payment_sta
   if (r.plan === "featured" && r.payment_status === "paid") return "sponsored noopener";
   const started = !!r.launch_date && r.launch_date <= today();
   if (r.plan === "list") {
-    if (!r.launch_date) return r.created_at < DAY_REQUIRED_FROM ? followed : held;
-    return started ? followed : held;
+    return isOldListing(r) && (!r.launch_date || started) ? followed : held;
   }
   if (r.plan === "free") return started && (verified || (!!r.badge_found_at && r.badge_misses < 2)) ? followed : held;
   return held;
@@ -138,7 +146,6 @@ export async function slotsBetween(from: string, days: number): Promise<DaySlots
   const holdSince = Date.now() - 2 * 3600_000;
   const { results } = await env.DB.prepare(
     `SELECT l.launch_date AS day,
-            SUM(CASE WHEN l.plan = 'list' THEN 1 ELSE 0 END) AS list,
             SUM(CASE WHEN l.plan = 'free' THEN 1 ELSE 0 END) AS free,
             SUM(CASE WHEN l.plan = 'featured' AND (l.payment_status = 'paid' OR (l.payment_status = 'pending' AND l.updated_at > ?)) THEN 1 ELSE 0 END) AS featured
      FROM launches l JOIN items i ON i.id = l.item_id
@@ -150,24 +157,23 @@ export async function slotsBetween(from: string, days: number): Promise<DaySlots
   const byDay = new Map(results.map((r) => [r.day, r]));
   return Array.from({ length: days }, (_, i) => {
     const day = addDays(from, i);
-    return { day, list: byDay.get(day)?.list ?? 0, free: byDay.get(day)?.free ?? 0, featured: byDay.get(day)?.featured ?? 0 };
+    return { day, free: byDay.get(day)?.free ?? 0, featured: byDay.get(day)?.featured ?? 0 };
   });
 }
 
-/** Is there a seat on this day for this plan (not counting the launch itself)? */
-export async function hasSeat(day: string, plan: "list" | "featured", excludeId: string) {
+/** Is there a Featured seat on this day (not counting the launch itself)? */
+export async function hasFeaturedSeat(day: string, excludeId: string) {
   const holdSince = Date.now() - 2 * 3600_000;
   const r = await env.DB.prepare(
     `SELECT COUNT(*) AS n FROM launches l JOIN items i ON i.id = l.item_id
-     WHERE l.launch_date = ? AND l.plan = ? AND l.item_id != ? AND i.status != 'rejected'
-       ${plan === "featured" ? "AND (l.payment_status = 'paid' OR (l.payment_status = 'pending' AND l.updated_at > ?))" : ""}`,
+     WHERE l.launch_date = ? AND l.plan = 'featured' AND l.item_id != ? AND i.status != 'rejected'
+       AND (l.payment_status = 'paid' OR (l.payment_status = 'pending' AND l.updated_at > ?))`,
   )
-    .bind(...(plan === "featured" ? [day, plan, excludeId, holdSince] : [day, plan, excludeId]))
+    .bind(day, excludeId, holdSince)
     .first<{ n: number }>();
-  return (r?.n ?? 0) < (plan === "list" ? LIST_PER_DAY : FEATURED_PER_DAY);
+  return (r?.n ?? 0) < FEATURED_PER_DAY;
 }
 
-/** The first day from tomorrow with a free seat. */
 /** The soonest day with a Featured seat left. */
 export async function nextFeaturedDay(): Promise<string | null> {
   const days = await slotsBetween(addDays(today(), 1), BOOK_AHEAD_DAYS);
@@ -177,11 +183,6 @@ export async function nextFeaturedDay(): Promise<string | null> {
 /** Free launches have no daily limit: tomorrow is always open. */
 export async function nextFreeDay(): Promise<string | null> {
   return addDays(today(), 1);
-}
-
-export async function nextListDay(): Promise<string | null> {
-  const days = await slotsBetween(addDays(today(), 1), BOOK_AHEAD_DAYS);
-  return days.find((d) => d.list < LIST_PER_DAY)?.day ?? null;
 }
 
 /* ---------- Public lists ---------- */
@@ -237,49 +238,127 @@ export const boardOrder = (a: PublicLaunch, b: PublicLaunch) => Number(b.feature
 
 /* ---------- Badge ---------- */
 
+export type BadgeCheck = {
+  found: boolean;
+  /** No page of the site could be read: the HTTP status it answered with, or 0 for no answer. */
+  blocked?: number;
+};
+
+const MAX_BYTES = 3_000_000;
+/** An opening <a> tag. Quoted values may contain ">" (Tailwind's [&>img]). */
+const ANCHOR = /<a\s(?:[^>"']|"[^"]*"|'[^']*'){0,4000}>/gi;
+/** One attribute's value: double-quoted, single-quoted or bare. */
+const attr = (tag: string, name: string) => {
+  const m = tag.match(new RegExp(`[\\s"']${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, "i"));
+  return m ? (m[1] ?? m[2] ?? m[3] ?? "") : "";
+};
+const UNFOLLOWED = /\b(nofollow|ugc|sponsored)\b/i;
+
+function badgeInHtml(html: string, want: string): boolean {
+  for (const tag of html.replace(/<!--[\s\S]*?-->/g, "").match(ANCHOR) ?? []) {
+    try {
+      const u = new URL(attr(tag, "href").trim().replace(/&amp;/g, "&").replace(/&#x2f;|&#47;/gi, "/"), "https://relative.invalid");
+      if (!/^(www\.)?uiarchives\.com$/i.test(u.hostname)) continue;
+      if (u.pathname.replace(/\/+$/, "").toLowerCase() !== want) continue;
+      if (!UNFOLLOWED.test(attr(tag, "rel"))) return true;
+    } catch {
+      // not a link we can read
+    }
+  }
+  return false;
+}
+
+/**
+ * Sites drawn in the browser (Vite, Lovable, Bolt…) send an empty page and
+ * keep the badge in their JavaScript, where search engines still find it.
+ * Look for the exact link there, and for a rel next to it.
+ */
+function badgeInScript(js: string, want: string): boolean {
+  const link = new RegExp(`https?://(?:www\\.)?uiarchives\\.com${want}/?(?=["'\`?#\\\\])`, "gi");
+  for (const m of js.matchAll(link)) {
+    const before = js.slice(Math.max(0, m.index - 400), m.index);
+    const after = js.slice(m.index, m.index + 400);
+    const props = before.slice(before.lastIndexOf("{") + 1) + after.split(/\}|children/)[0];
+    if (!UNFOLLOWED.test(props)) return true;
+  }
+  return false;
+}
+
 /**
  * Is our badge on their site, linking to this launch's own page (`ownPath`,
  * e.g. /launches/resizedeck) with a followed link? Only someone who controls
  * the site can put it there, and the page in the link ties it to this launch,
  * so a badge someone else added for another listing doesn't count.
  */
-export async function findBadge(url: string, ownPath: string): Promise<boolean> {
+export async function checkBadge(url: string, ownPath: string): Promise<BadgeCheck> {
   const want = ownPath.replace(/\/+$/, "").toLowerCase();
   const pages = new Set<string>([url]);
   try {
     pages.add(new URL(url).origin + "/");
   } catch {
-    return false;
+    return { found: false };
   }
+  const get = (u: string) =>
+    fetch(u, {
+      headers: {
+        "user-agent": "UIArchivesBadgeCheck/1.0 (+https://uiarchives.com/badge)",
+        accept: "text/html,*/*;q=0.5",
+        // A badge published a moment ago should count, not a cached older page.
+        "cache-control": "no-cache",
+      },
+      redirect: "follow",
+      signal: AbortSignal.timeout(10_000),
+    });
+
+  let blocked: number | undefined;
+  let read = false;
+  const scripts = new Set<string>();
   for (const page of pages) {
     try {
-      const res = await fetch(page, {
-        headers: { "user-agent": "UIArchivesBadgeCheck/1.0 (+https://uiarchives.com/badge)", accept: "text/html" },
-        redirect: "follow",
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (!res.ok) continue;
-      const html = (await res.text()).slice(0, 3_000_000);
-      for (const tag of html.match(/<a\b[^>]*>/gi) ?? []) {
-        const href = tag.match(/\bhref\s*=\s*["']?([^"'\s>]+)/i)?.[1] ?? "";
-        if (!/^https?:\/\/(www\.)?uiarchives\.com(\/|$|\?|#)/i.test(href)) continue;
-        let path = "";
+      const res = await get(page);
+      if (!res.ok) {
+        blocked ||= res.status;
+        continue;
+      }
+      const html = (await res.text()).slice(0, MAX_BYTES);
+      read = true;
+      if (badgeInHtml(html, want)) return { found: true };
+      const base = res.url || page;
+      for (const tag of html.match(/<(?:script|link)\s[^>]*>/gi) ?? []) {
+        const src = /^<script/i.test(tag) ? attr(tag, "src") : /modulepreload/i.test(attr(tag, "rel")) ? attr(tag, "href") : "";
+        if (!src) continue;
         try {
-          path = new URL(href.replace(/&amp;/g, "&")).pathname.replace(/\/+$/, "").toLowerCase();
+          const u = new URL(src.replace(/&amp;/g, "&"), base);
+          // Only the site's own files: that's what shows its owner put the badge there.
+          if (u.host === new URL(base).host) scripts.add(u.href);
         } catch {
-          continue;
+          // not a usable address
         }
-        if (path !== want) continue;
-        const rel = (tag.match(/\brel\s*=\s*["']([^"']*)["']/i)?.[1] ?? "").toLowerCase();
-        if (/\b(nofollow|ugc|sponsored)\b/.test(rel)) continue;
-        return true;
       }
     } catch {
-      // unreachable page: try the next
+      blocked ??= 0; // no answer: try the next page
     }
   }
-  return false;
+  if (!read) return { found: false, blocked: blocked ?? 0 };
+
+  const hits = await Promise.all(
+    [...scripts].slice(0, 12).map(async (u) => {
+      try {
+        const res = await get(u);
+        return res.ok && badgeInScript((await res.text()).slice(0, MAX_BYTES), want);
+      } catch {
+        return false;
+      }
+    }),
+  );
+  return { found: hits.some(Boolean) };
 }
+
+/** What to tell a maker whose site we couldn't read. */
+export const blockedMessage = (status: number) =>
+  `We couldn't open your site (${status ? `it answered with error ${status}` : "it didn't answer"}), so we can't see the badge. ${
+    status === 401 || status === 403 || status === 429 ? "If it has bot protection, allow “UIArchivesBadgeCheck” there" : "Make sure it's online"
+  }, then try again. Still stuck? Write to ${LEGAL.email}.`;
 
 /* ---------- Payments ---------- */
 
@@ -317,12 +396,14 @@ export type LaunchInfo = {
   summary: string;
 };
 
-const PLAN_LABEL = { list: "Just list it", free: "Free launch", featured: "Featured launch" } as const;
+const planLabel = (r: LaunchRow) =>
+  r.plan === "featured" ? "Featured launch" : r.plan === "free" ? "Free launch" : isOldListing(r) ? "Listing (old plan)" : "No plan picked yet";
 
 export async function launchDetails(ids: string[]): Promise<Record<string, LaunchInfo>> {
   if (!ids.length) return {};
-  const { results } = await env.DB.prepare(`SELECT * FROM launches WHERE item_id IN (${ids.map(() => "?").join(",")})`)
-    .bind(...ids)
+  // Lists go in as one JSON value: D1 allows only 100 bound values per query.
+  const { results } = await env.DB.prepare("SELECT * FROM launches WHERE item_id IN (SELECT value FROM json_each(?))")
+    .bind(JSON.stringify(ids))
     .all<LaunchRow>();
   // How full each booked day is, per plan.
   const days = [...new Set(results.map((r) => r.launch_date).filter((d): d is string => !!d))];
@@ -331,11 +412,11 @@ export async function launchDetails(ids: string[]): Promise<Record<string, Launc
     const holdSince = Date.now() - 2 * 3600_000;
     const { results: rows } = await env.DB.prepare(
       `SELECT l.launch_date AS day, l.plan, COUNT(*) AS n FROM launches l JOIN items i ON i.id = l.item_id
-       WHERE l.launch_date IN (${days.map(() => "?").join(",")}) AND i.status != 'rejected'
+       WHERE l.launch_date IN (SELECT value FROM json_each(?)) AND i.status != 'rejected'
          AND (l.plan != 'featured' OR l.payment_status = 'paid' OR (l.payment_status = 'pending' AND l.updated_at > ?))
        GROUP BY l.launch_date, l.plan`,
     )
-      .bind(...days, holdSince)
+      .bind(JSON.stringify(days), holdSince)
       .all<{ day: string; plan: LaunchPlan; n: number }>();
     for (const r of rows) counts.set(`${r.day}|${r.plan}`, r.n);
   }
@@ -356,18 +437,20 @@ export async function launchDetails(ids: string[]): Promise<Record<string, Launc
               ? "Nofollow: badge not found"
               : `Nofollow until ${fmt(day)}`
             : "Nofollow: no day picked yet";
-      const total = r.plan === "list" ? LIST_PER_DAY : r.plan === "featured" ? FEATURED_PER_DAY : null;
-      const parts: string[] = [PLAN_LABEL[r.plan], day ? fmt(day) : "no day yet"];
+      const total = r.plan === "featured" ? FEATURED_PER_DAY : null;
+      const parts: string[] = [planLabel(r)];
+      if (day) parts.push(fmt(day));
+      else if (r.plan !== "list") parts.push("no day yet");
       if (r.payment_status === "paid") parts.push(`paid $${((r.amount ?? 0) / 100).toFixed(2)}`);
       if (r.payment_status === "refunded") parts.push("refunded");
       if (r.plan === "featured" && r.payment_status !== "paid" && r.payment_status !== "refunded") parts.push("not paid");
       if (r.plan === "free") parts.push(r.badge_found_at ? "badge found" : "no badge");
       const info: LaunchInfo = {
         plan: r.plan,
-        planLabel: PLAN_LABEL[r.plan],
+        planLabel: planLabel(r),
         slug: r.slug,
         day,
-        seats: day ? { used: counts.get(`${day}|${r.plan}`) ?? 0, total } : null,
+        seats: day && r.plan !== "list" ? { used: counts.get(`${day}|${r.plan}`) ?? 0, total } : null,
         payment: r.payment_status,
         amount: r.amount,
         paidAt: r.paid_at,

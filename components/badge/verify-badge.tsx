@@ -23,8 +23,9 @@ export function VerifyBadge({ path, verified }: { path: string; verified: boolea
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ path }),
       });
-      const data = (await res.json().catch(() => ({}))) as { found?: boolean; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { found?: boolean; error?: string; blocked?: string };
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
+      if (data.blocked) throw new Error(data.blocked);
       setState(data.found ? "found" : "missing");
       if (data.found && !verified) router.refresh();
     } catch (e) {
