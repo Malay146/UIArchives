@@ -23,6 +23,8 @@ export function SponsorReview({ rows }: { rows: SponsorRow[] }) {
   const [msg, setMsg] = useState("");
 
   const decide = async (id: string, action: "approve" | "reject") => {
+    const row = list.find((r) => r.id === id);
+    if (action === "reject" && !window.confirm(`Reject “${row?.title}” and refund ${row?.amount ? usd(row.amount) : "the payment"} in full?`)) return;
     setBusy(id);
     setMsg("");
     const res = await fetch("/api/review/sponsors", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, action }) });

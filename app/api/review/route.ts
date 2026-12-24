@@ -6,11 +6,11 @@ import { resourceMedia } from "@/lib/server/enrich";
 import { layout, sendMailLater } from "@/lib/server/email";
 import { SECTION_SCHEMAS, dedupeKey, validate } from "@/lib/section-schemas";
 import { itemPath, resourcesWithSlugs } from "@/lib/server/items";
-import { getLaunchRow, isOldListing, updateLaunch } from "@/lib/server/launches";
+import { getLaunchRow, isFinished, nextFeaturedDay, nextFreeDay, updateLaunch } from "@/lib/server/launches";
 import { markFound } from "@/lib/server/verified";
 import { badgeSnippet } from "@/lib/badge";
 import { refund } from "@/lib/server/dodo";
-import { dayLabel } from "@/lib/launch-rules";
+import { dayLabel, today } from "@/lib/launch-rules";
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
 
@@ -32,6 +32,11 @@ export async function POST(req: Request) {
   if (!item) return fail("Not found.", 404);
   const schema = SECTION_SCHEMAS[item.section];
   const note = body.note?.trim().slice(0, 600) || null;
+
+  if (body.action === "approve" && item.section === "launches" && item.status === "pending") {
+    const row = await getLaunchRow(item.id);
+    if (row && !isFinished(row)) return fail("The maker hasn't booked a day or paid yet, so there's nothing to approve. Reload the queue.", 409);
+  }
 
   let data = item.data;
   if (body.action === "approve") {
@@ -65,7 +70,17 @@ export async function POST(req: Request) {
   const updated = await reviewItem(item.id, body.action === "approve" ? "approved" : "rejected", data, note);
 
   // A rejected launch that was paid for is refunded in full, straight away.
-  const launch = item.section === "launches" ? await getLaunchRow(item.id) : null;
+  let launch = item.section === "launches" ? await getLaunchRow(item.id) : null;
+  // Reviewed after its day had passed: give it the next open day instead of none.
+  let moved = false;
+  if (launch?.launch_date && body.action === "approve" && item.status === "pending" && launch.launch_date < today()) {
+    const next = launch.plan === "featured" ? await nextFeaturedDay() : await nextFreeDay();
+    if (next) {
+      await updateLaunch(item.id, { launch_date: next });
+      launch = await getLaunchRow(item.id);
+      moved = true;
+    }
+  }
   let refunded = false;
   // The badge was found before the page was public: it shows as Verified from now on.
   if (launch && body.action === "approve" && launch.badge_found_at && launch.badge_misses === 0) {
@@ -89,22 +104,14 @@ export async function POST(req: Request) {
     if (launch && body.action === "approve") {
       const href = `${env.SITE_URL}/launches/${launch.slug}`;
       const manage = `${env.SITE_URL}/launches/plan/${item.id}?t=${launch.token}`;
-      // A Featured day counts only once it's paid.
-      const live = !!launch.launch_date && (launch.plan === "free" || (launch.plan === "featured" && launch.payment_status === "paid"));
-      const listNote = isOldListing(launch) && launch.launch_date
-        ? `The link to your site is followed from ${dayLabel(launch.launch_date, { weekday: "long", month: "long", day: "numeric" })}.`
-        : "It doesn't have a launch day yet: pick one to appear in Launching today. It's free with our badge on your site, or go Featured without it.";
-      const when = live ? dayLabel(launch.launch_date!, { weekday: "long", month: "long", day: "numeric" }) : "";
+      // Only finished launches are approved, so there's always a day.
+      const when = dayLabel(launch.launch_date!, { weekday: "long", month: "long", day: "numeric" });
+      const day = `${moved ? "Its day passed before we reviewed it, so we moved it: it now launches" : "It launches"} on ${when} (UTC)${launch.plan === "featured" ? ", pinned first as Featured" : ""}.`;
       sendMailLater({
         to: item.submitter_email,
-        subject: live ? `${title} is approved — launching ${when}` : `${title} is approved — pick its launch day`,
-        text: `Hi ${name},\n\n“${title}” was approved.${live ? ` It launches on ${when} (UTC)${launch.plan === "featured" ? ", pinned first as Featured" : ""}.` : ` Its page is live now. ${listNote}`}${note ? `\n\nNote: ${note}` : ""}\n\nYour page: ${href}\n${live ? "" : `Pick your launch day: ${manage}\n`}\nYour badge (light and dark): ${href}#badge\nOr paste this into your site's footer:\n${badgeSnippet(href, "light")}\n\n— UIArchives`,
-        html: layout(`“${title}” is approved.`, [
-          live
-            ? `It launches on ${when} (UTC)${launch.plan === "featured" ? ", pinned first as Featured" : ""}. Your page is ready now.`
-            : `Its page is live now. ${listNote}`,
-          ...(note ? [note] : []),
-        ], live ? { href, label: "View your page" } : { href: manage, label: "Pick your launch day" }, { href: `${href}#badge`, snippet: badgeSnippet(href, "light") }),
+        subject: `${title} is approved — launching ${when}`,
+        text: `Hi ${name},\n\n“${title}” was approved. ${day}${note ? `\n\nNote: ${note}` : ""}\n\nYour page: ${href}\nChange your day: ${manage}\n\nYour badge (light and dark): ${href}#badge\nOr paste this into your site's footer:\n${badgeSnippet(href, "light")}\n\n— UIArchives`,
+        html: layout(`“${title}” is approved.`, [`${day} Your page is ready now.`, ...(note ? [note] : [])], { href, label: "View your page" }, { href: `${href}#badge`, snippet: badgeSnippet(href, "light") }),
       });
     } else if (launch) {
       sendMailLater({

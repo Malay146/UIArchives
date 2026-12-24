@@ -93,10 +93,43 @@ export async function listItems(status: ItemStatus, section?: SectionKey, limit 
   return results.map(parse);
 }
 
-/** What /review shows: only what people sent through the public submit form. */
+/**
+ * A launch whose maker hasn't done the last step: no free day booked and no
+ * Featured payment. It stays out of /review until then. (SQL, on `items`.)
+ */
+const UNFINISHED_LAUNCH = `items.section = 'launches' AND items.status = 'pending' AND EXISTS (
+  SELECT 1 FROM launches l WHERE l.item_id = items.id
+    AND l.payment_status != 'paid' AND NOT (l.plan = 'free' AND l.launch_date IS NOT NULL))`;
+
+/** Launches started but not booked or paid yet. */
+export async function countUnfinishedLaunches(): Promise<number> {
+  const r = await env.DB.prepare(`SELECT COUNT(*) AS n FROM items WHERE ${UNFINISHED_LAUNCH}`).first<{ n: number }>();
+  return r?.n ?? 0;
+}
+
+/** The unfinished launch that already holds this product's address, if any. */
+export async function findUnfinishedLaunch(data: ItemData): Promise<Item | null> {
+  const key = identityFor("launches", data);
+  if (!key) return null;
+  const r = await env.DB.prepare(`SELECT * FROM items WHERE dedupe_key = ? AND ${UNFINISHED_LAUNCH}`).bind(key).first<Row>();
+  return r ? parse(r) : null;
+}
+
+/** Remove a launch nobody finished, so its product can be submitted again. Never touches one with a checkout. */
+export async function dropUnfinishedLaunch(id: string) {
+  // The launch row points at the item, so it goes first; the item goes only if that worked.
+  await env.DB.batch([
+    env.DB.prepare(
+      `DELETE FROM launches WHERE item_id = ? AND payment_status = 'none' AND EXISTS (SELECT 1 FROM items WHERE items.id = launches.item_id AND ${UNFINISHED_LAUNCH})`,
+    ).bind(id),
+    env.DB.prepare("DELETE FROM items WHERE id = ? AND section = 'launches' AND status = 'pending' AND id NOT IN (SELECT item_id FROM launches)").bind(id),
+  ]);
+}
+
+/** What /review shows: what people sent through the public submit form, once it's finished. */
 export async function listReviewable(status: ItemStatus, limit = 200): Promise<Item[]> {
   const { results } = await env.DB.prepare(
-    "SELECT * FROM items WHERE status = ? AND source = 'submission' ORDER BY created_at DESC LIMIT ?",
+    `SELECT * FROM items WHERE status = ? AND source = 'submission' AND NOT (${UNFINISHED_LAUNCH}) ORDER BY created_at DESC LIMIT ?`,
   )
     .bind(status, limit)
     .all<Row>();

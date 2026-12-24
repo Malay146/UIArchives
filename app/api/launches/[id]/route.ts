@@ -1,9 +1,10 @@
 import { markFound } from "@/lib/server/verified";
 import { env } from "@/lib/server/env";
-import { blockedMessage, checkBadge, getOwnLaunch, hasFeaturedSeat, isOldListing, updateLaunch } from "@/lib/server/launches";
+import { blockedMessage, checkBadge, getOwnLaunch, hasFeaturedSeat, isFinished, isOldListing, updateLaunch } from "@/lib/server/launches";
 import { createCheckout, paymentsEnabled } from "@/lib/server/dodo";
+import { layout, sendMailLater } from "@/lib/server/email";
 import { captureServer } from "@/lib/server/analytics";
-import { BOOK_AHEAD_DAYS, addDays, isDay, today, type BookablePlan } from "@/lib/launch-rules";
+import { BOOK_AHEAD_DAYS, addDays, dayLabel, isDay, today, type BookablePlan } from "@/lib/launch-rules";
 import { sameOrigin } from "@/lib/server/auth";
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
@@ -61,6 +62,35 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
     await updateLaunch(id, { plan, launch_date: day! });
     await captureServer("launch_plan_chosen", { plan, launch: launch.slug });
+    // The last step of a free launch: now it goes to review. Moving the day later sends nothing.
+    if (plan === "free" && !isFinished(launch)) {
+      const title = String(launch.item.data.title ?? "your product");
+      const when = dayLabel(day!, { weekday: "long", month: "long", day: "numeric" });
+      const manage = `${env.SITE_URL}/launches/plan/${id}?t=${launch.token}`;
+      const waiting = launch.item.status === "pending";
+      const name = launch.item.submitter_name ?? "there";
+      const review = waiting ? "A person reviews every launch, and we'll email you once it's been looked at." : "It's already approved, so there's nothing left to do.";
+      const keep = "Keep the badge on your site: we check it daily, and your link is followed from your day while it's there.";
+      sendMailLater(
+        ...(launch.item.submitter_email
+          ? [{
+              to: launch.item.submitter_email,
+              subject: `Free launch booked: ${title}`,
+              text: `Hi ${name},\n\n“${title}” is booked to launch on ${when} (UTC). ${review}\n\n${keep}\n\nChange your day: ${manage}\n\n— UIArchives`,
+              html: layout("Free launch booked.", [`“${title}” is booked to launch on ${when} (UTC). ${review}`, keep], { href: manage, label: "Manage your launch" }),
+            }]
+          : []),
+        ...(waiting && env.ADMIN_EMAIL
+          ? [{
+              to: env.ADMIN_EMAIL,
+              ...(launch.item.submitter_email ? { replyTo: launch.item.submitter_email } : {}),
+              subject: `Free launch to review: ${title} (${dayLabel(day!)})`,
+              text: `${name} <${launch.item.submitter_email ?? ""}> booked a free launch of “${title}” for ${when} (UTC). The badge is on their site.\n\nReview: ${env.SITE_URL}/review`,
+              html: layout("New free launch to review", [`${name} booked “${title}” for ${when} (UTC). The badge is on their site.`], { href: `${env.SITE_URL}/review`, label: "Open review" }),
+            }]
+          : []),
+      );
+    }
     return Response.json({ ok: true });
   }
 

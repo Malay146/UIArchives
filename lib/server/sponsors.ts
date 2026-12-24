@@ -90,6 +90,12 @@ export async function listSponsors(): Promise<Sponsor[]> {
   }
 }
 
+/** Paid sponsors waiting for a decision. */
+export async function countSponsorsToReview(): Promise<number> {
+  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM sponsors WHERE status = 'paid'").first<{ n: number }>().catch(() => null);
+  return r?.n ?? 0;
+}
+
 export async function markSponsorPaid(id: string, paymentId: string, amount: number) {
   await env.DB.prepare("UPDATE sponsors SET status = 'paid', payment_id = ?, amount = ?, paid_at = COALESCE(paid_at, ?) WHERE id = ? AND status = 'unpaid'")
     .bind(paymentId, amount, Date.now(), id)

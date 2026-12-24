@@ -117,6 +117,10 @@ export async function getLaunch(id: string): Promise<Launch | null> {
   return row && item ? { ...row, item } : null;
 }
 
+/** Has the maker done the last step: booked a free day, or paid for Featured? Only then is it reviewed. */
+export const isFinished = (l: Pick<LaunchRow, "plan" | "launch_date" | "payment_status">) =>
+  l.payment_status === "paid" || (l.plan === "free" && !!l.launch_date);
+
 /** The launch, if this token is the maker's. */
 export async function getOwnLaunch(id: string, tok: string | null | undefined): Promise<Launch | null> {
   const l = await getLaunch(id);

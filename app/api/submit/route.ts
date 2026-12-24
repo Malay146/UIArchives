@@ -1,15 +1,29 @@
 import { env } from "@/lib/server/env";
-import { createItem } from "@/lib/server/db";
+import { createItem, dropUnfinishedLaunch, findUnfinishedLaunch } from "@/lib/server/db";
 import { ipHash } from "@/lib/server/auth";
 import { enrich } from "@/lib/server/enrich";
 import { putFile } from "@/lib/server/media";
 import { layout, sendMailLater } from "@/lib/server/email";
 import { SECTION_SCHEMAS, isSectionKey, validate } from "@/lib/section-schemas";
 import { captureServer } from "@/lib/server/analytics";
-import { createLaunch } from "@/lib/server/launches";
+import { createLaunch, getLaunchRow } from "@/lib/server/launches";
 
 const LIMIT_PER_HOUR = 5;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** After this long, a launch nobody finished no longer holds its product's address. */
+const UNFINISHED_HOLD_MS = 24 * 3600_000;
+
+/** The maker's private link to step 2. Nothing reaches review until they finish there. */
+const finishMail = (to: string, name: string, title: string, href: string) => ({
+  to,
+  subject: `One step left to launch ${title}`,
+  text: `Hi ${name},\n\n“${title}” is saved. Pick your plan and launch day to send it for review:\n${href}\n\nIf you've already booked, you can change your day with the same link. Keep it private: it's your key to this launch.\n\n— UIArchives`,
+  html: layout(`One step left, ${name}.`, [
+    `“${title}” is saved. Pick your plan and launch day to send it for review.`,
+    "If you've already booked, you can change your day with the same link. Keep it private: it's your key to this launch.",
+  ], { href, label: "Pick your launch day" }),
+});
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
 
@@ -76,6 +90,21 @@ export async function POST(req: Request) {
   if (errors.length) return fail(errors[0]);
   if (String(data.tagline ?? "").length > 70) return fail("Keep the tagline to 70 characters.");
 
+  // Someone may have started this launch and left before the last step.
+  const started = await findUnfinishedLaunch(data);
+  if (started) {
+    if (started.submitter_email?.toLowerCase() === email.toLowerCase()) {
+      const row = await getLaunchRow(started.id);
+      if (row) {
+        const startedTitle = String(started.data[schema.titleField] ?? "your product");
+        sendMailLater(finishMail(email, started.submitter_name ?? name, startedTitle, `${env.SITE_URL}/launches/plan/${started.id}?t=${row.token}`));
+        return fail("You already started this launch. We've emailed you the link to finish it.", 409);
+      }
+    } else if (Date.now() - started.created_at > UNFINISHED_HOLD_MS) {
+      await dropUnfinishedLaunch(started.id);
+    }
+  }
+
   // Store uploads, then fill blanks from official sources.
   const id = crypto.randomUUID().slice(0, 8);
   for (const f of schema.fields) {
@@ -90,26 +119,8 @@ export async function POST(req: Request) {
   await captureServer("submission_stored", { section, title: String(enriched[schema.titleField] ?? "") });
 
   const title = String(enriched[schema.titleField] ?? "your submission");
-  sendMailLater(
-    {
-      to: email,
-      subject: `${title} is in the launch queue`,
-      text: `Hi ${name},\n\nThanks for launching “${title}” on UIArchives. A person reviews every launch, and we'll email you once it's been looked at.\n\nIf you haven't picked your plan and launch day yet, do it here. You can change the day later too (keep this link private):\n${env.SITE_URL}${next}\n\n— UIArchives`,
-      html: layout(`Thanks, ${name}.`, [
-        `“${title}” is in the launch queue. A person reviews every launch, and we'll email you once it's been looked at.`,
-        "If you haven't picked your plan and launch day yet, do it from the link below. You can change the day later too. Keep the link private: it's your key to this launch.",
-      ], { href: `${env.SITE_URL}${next}`, label: "Manage your launch" }),
-    },
-    ...(env.ADMIN_EMAIL
-      ? [{
-          to: env.ADMIN_EMAIL,
-          replyTo: email,
-          subject: `New launch to review: ${title}`,
-          text: `${name} <${email}> submitted “${title}”.\n\nReview: ${env.SITE_URL}/review`,
-          html: layout(`New ${schema.noun} to review`, [`${name} submitted “${title}”.`], { href: `${env.SITE_URL}/review`, label: "Open review" }),
-        }]
-      : []),
-  );
+  // The reviewer hears about it once it's booked or paid, not now.
+  sendMailLater(finishMail(email, name, title, `${env.SITE_URL}${next}`));
 
   return Response.json({ ok: true, next });
 }

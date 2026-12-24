@@ -50,7 +50,7 @@ export default async function Page({ params, searchParams }: Props) {
                 ? "Move it to another day below, any time before it launches."
                 : oldListing
                   ? `${title} is already listed. Its page and link stay as they are unless you book a launch day below.`
-                  : `Choose how ${title} launches. We picked the soonest open day; change it if you like.`}
+                  : `Choose how ${title} launches. We picked the soonest open day; change it if you like.${launch.item.status === "pending" ? " It goes to review once you book." : ""}`}
             </p>
             <PlanPicker
               id={launch.item_id}

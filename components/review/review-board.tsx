@@ -130,10 +130,13 @@ export function ReviewBoard({
   admin,
   initial,
   counts,
+  unfinished,
 }: {
   admin: string;
   initial: Record<Status, Item[]>;
   counts: Record<string, number>;
+  /** Launches started but not booked or paid yet: counted, not listed. */
+  unfinished: number;
 }) {
   const [items, setItems] = useState(initial);
   const [status, setStatus] = useState<Status>("pending");
@@ -199,7 +202,8 @@ export function ReviewBoard({
         <div>
           <h1 className="font-medium">Review</h1>
           <p className="mt-1 text-fg-2">
-            What people send through the submit form. Approve or reject each one; the submitter is emailed either way.
+            What people send through the submit form. Launches arrive once a free day is booked or Featured is paid. Approve or reject each one; the submitter is emailed either way.
+            {unfinished > 0 && ` ${unfinished} ${unfinished === 1 ? "launch is" : "launches are"} started but not finished yet.`}
           </p>
         </div>
         <dl className="flex gap-8">

@@ -164,7 +164,7 @@ export function SubmitForm({ section }: { section: SectionKey }) {
 
       <div className="flex items-center justify-between gap-6">
         <p aria-live="polite" className={status?.type === "error" ? "text-fg" : "text-fg-3"}>
-          {status?.type === "error" ? `× ${status.text}` : section === "launches" ? "Next: choose your launch day." : "Reviewed by a person. You'll get an email either way."}
+          {status?.type === "error" ? `× ${status.text}` : section === "launches" ? "Next: choose your launch day. It goes to review once you book." : "Reviewed by a person. You'll get an email either way."}
         </p>
         <Button type="submit" disabled={loading}>
           {loading ? "Sending…" : section === "launches" ? "Continue" : `Submit ${schema.noun}`}
